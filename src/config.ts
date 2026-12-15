@@ -38,3 +38,16 @@ export const API_TIMEOUT_MS = 90_000;
 
 /** How long a fetched forecast is considered fresh, in milliseconds. */
 export const WEATHER_TTL_MS = 45 * 60 * 1000;
+
+/**
+ * Pro is needed for the AI features that call the server. The on-device engine is always free.
+ * Set `EXPO_PUBLIC_PRO_GATES_AI=0` to let free users call the server too.
+ */
+export const PRO_GATES_AI = process.env.EXPO_PUBLIC_PRO_GATES_AI !== '0';
+
+/**
+ * Developer-only routes (`/dev-gallery`) are available in development, and in a production build
+ * only when it was built with `EXPO_PUBLIC_DEV_ROUTES=1` (the end-to-end build does this).
+ */
+export const DEV_ROUTES_ENABLED =
+  (typeof __DEV__ !== 'undefined' && __DEV__) || process.env.EXPO_PUBLIC_DEV_ROUTES === '1';

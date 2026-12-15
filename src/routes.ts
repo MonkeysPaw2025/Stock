@@ -22,14 +22,16 @@ export const routes = {
   today: (): Href => '/' as Href,
   wardrobe: (tab?: 'pieces' | 'outfits'): Href => withQuery('/wardrobe', { tab }),
   stylist: (prompt?: string): Href => withQuery('/stylist', { prompt }),
-  planner: (): Href => '/planner' as Href,
+  /** Planner. Pass `date` to open that day. */
+  planner: (date?: DayKey): Href => withQuery('/planner', { date }),
   profile: (): Href => '/profile' as Href,
 
   // Onboarding
   onboarding: (): Href => '/onboarding' as Href,
 
   // Garments
-  garmentNew: (): Href => '/garment/new' as Href,
+  /** Add flow. Pass `source` to skip the first step. */
+  garmentNew: (source?: 'camera' | 'library' | 'manual'): Href => withQuery('/garment/new', { source }),
   garment: (id: string): Href => `/garment/${encodeURIComponent(id)}` as Href,
 
   // Outfits
@@ -42,12 +44,14 @@ export const routes = {
 
   // Tools
   outfitCheck: (params: { outfitId?: string } = {}): Href => withQuery('/check', params),
-  battle: (): Href => '/battle' as Href,
-  colorAnalysis: (): Href => '/color-analysis' as Href,
+  /** Outfit battle. `a` and `b` are saved outfit ids to start with. */
+  battle: (params: { a?: string; b?: string } = {}): Href => withQuery('/battle', params),
+  colorAnalysis: (mode?: 'quiz' | 'photo'): Href => withQuery('/color-analysis', { mode }),
   shop: (): Href => '/shop' as Href,
   insights: (): Href => '/insights' as Href,
 
   // Account
-  settings: (): Href => '/settings' as Href,
+  /** Settings. Pass `section` to scroll to it. */
+  settings: (section?: 'weather' | 'ai' | 'reminder' | 'data'): Href => withQuery('/settings', { section }),
   paywall: (reason?: 'item_limit' | 'ai' | 'general'): Href => withQuery('/paywall', { reason }),
 } as const;

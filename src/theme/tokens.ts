@@ -6,6 +6,7 @@
  * heavy tight sans headings. No serif display type.
  */
 
+/** The colour roles of a theme. Every colour a component draws with comes from one of these. */
 export interface ThemeColors {
   /** App background. */
   bg: string;
@@ -40,6 +41,7 @@ export interface ThemeColors {
   scrim: string;
 }
 
+/** Colours of the light theme. */
 export const lightColors: ThemeColors = {
   bg: '#F6F6F3',
   surface: '#FFFFFF',
@@ -62,6 +64,7 @@ export const lightColors: ThemeColors = {
   scrim: 'rgba(10, 10, 14, 0.45)',
 };
 
+/** Colours of the dark theme. */
 export const darkColors: ThemeColors = {
   bg: '#0E0E11',
   surface: '#18181D',
@@ -97,8 +100,10 @@ export const spacing = {
   xxxl: 32,
   huge: 48,
 } as const;
+/** A step of the spacing scale, by name. */
 export type SpacingKey = keyof typeof spacing;
 
+/** Corner radii. `pill` rounds any height into a capsule. */
 export const radius = {
   sm: 8,
   md: 12,
@@ -119,6 +124,7 @@ export const typography = {
   caption: { fontSize: 13, lineHeight: 18, fontWeight: '400', letterSpacing: 0 },
   overline: { fontSize: 11, lineHeight: 14, fontWeight: '700', letterSpacing: 1.1 },
 } as const;
+/** A step of the type ramp, by name. */
 export type TypographyVariant = keyof typeof typography;
 
 /** Minimum touch target edge, in points. */
@@ -127,6 +133,7 @@ export const HIT_TARGET = 44;
 /** Content never grows wider than this on tablets and web. */
 export const MAX_CONTENT_WIDTH = 560;
 
+/** Everything a component styles itself with. Read it through `useTheme()`. */
 export interface Theme {
   scheme: 'light' | 'dark';
   colors: ThemeColors;
@@ -135,5 +142,7 @@ export interface Theme {
   typography: typeof typography;
 }
 
+/** The light theme. One stable object, so it can key caches. */
 export const lightTheme: Theme = { scheme: 'light', colors: lightColors, spacing, radius, typography };
+/** The dark theme. One stable object, so it can key caches. */
 export const darkTheme: Theme = { scheme: 'dark', colors: darkColors, spacing, radius, typography };

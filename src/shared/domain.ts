@@ -200,6 +200,13 @@ export type OutfitContext = z.infer<typeof OutfitContextSchema>;
 export const OutfitVerdictSchema = z.enum(['great', 'good', 'fair', 'off']);
 export type OutfitVerdict = z.infer<typeof OutfitVerdictSchema>;
 
+/**
+ * Lowest total score of each verdict. Anything under `fair` is `off`. The one definition: the
+ * engine derives `OutfitScore.verdict` from it and the UI kit bands bare scores with it, so a
+ * score ring and the verdict next to it can never disagree.
+ */
+export const VERDICT_THRESHOLDS = { great: 85, good: 70, fair: 55 } as const;
+
 /** Rule-based score from the local engine. All numbers are 0 to 100, higher is better. */
 export const OutfitScoreSchema = z.object({
   total: z.number().min(0).max(100),

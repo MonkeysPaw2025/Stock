@@ -99,10 +99,25 @@ export type AiOutfit = z.infer<typeof AiOutfitSchema>;
 // Errors and health
 // ---------------------------------------------------------------------------------------------
 
+/**
+ * Why a request failed, with the HTTP status the server answers it with:
+ * - `bad_request` (400, and 404 for an unknown route): the request itself is wrong.
+ * - `unauthorized` (401): missing or wrong token.
+ * - `payload_too_large` (413): the body is over the server's size cap.
+ * - `unusable_input` (422): the request is fine but the photo does not show what the route needs
+ *   (no outfit, no face, no garment). Sending the same photo again will not help; the message
+ *   says what the photo should show and is written for the user.
+ * - `rate_limited` (429): too many requests from this client.
+ * - `ai_refused` (422): the model declined the request.
+ * - `ai_bad_output` (502): the model's answer could not be turned into a valid response.
+ * - `ai_unavailable` (503): no model credentials, or the provider cannot be reached right now.
+ * - `internal` (500): anything unexpected.
+ */
 export const API_ERROR_CODES = [
   'bad_request',
   'unauthorized',
   'payload_too_large',
+  'unusable_input',
   'rate_limited',
   'ai_unavailable',
   'ai_refused',
@@ -288,9 +303,12 @@ export type ShopAdviceResponse = z.infer<typeof ShopAdviceResponseSchema>;
 // Stylist chat
 // ---------------------------------------------------------------------------------------------
 
+/** Longest text of one chat turn. Shorter than a reply may be: history is trimmed before it is sent back. */
+export const MAX_CHAT_TURN_LENGTH = 4000;
+
 export const ChatTurnSchema = z.object({
   role: z.enum(['user', 'assistant']),
-  text: z.string().min(1).max(4000),
+  text: z.string().min(1).max(MAX_CHAT_TURN_LENGTH),
 });
 export type ChatTurn = z.infer<typeof ChatTurnSchema>;
 
