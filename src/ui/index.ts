@@ -120,3 +120,8 @@ export type { CollageGarment, OutfitCollageProps } from './garments/OutfitCollag
 export { OutfitCard } from './garments/OutfitCard';
 export type { OutfitCardProps } from './garments/OutfitCard';
 export { wearCountPhrase } from './garments/garmentLabel';
+
+// Building your own control: the press feedback and state announcements the kit's controls use.
+// Reach for these only when no component above fits; a custom pressable then behaves like the rest.
+export { pressFeedback, spaceKeyProps, stateProps } from './internal/a11y';
+export type { ControlState, InteractionState, StateProps } from './internal/a11y';

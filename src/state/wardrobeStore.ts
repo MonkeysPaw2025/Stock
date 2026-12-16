@@ -27,6 +27,7 @@ import type {
   LogWearInput,
   NewGarmentInput,
   OutfitPatch,
+  RemoveDemoResult,
   ReplaceWardrobeResult,
   SaveOutfitInput,
   SetPlanInput,
@@ -58,12 +59,12 @@ export interface WardrobeActions {
    * had no photo, the id is unknown, or another garment still uses the same photo.
    */
   removeGarment: (id: string) => string | null;
-  /** Flips a garment's favourite flag. */
-  toggleGarmentFavorite: (id: string) => void;
-  /** Marks a garment as temporarily unavailable. */
-  setGarmentLaundry: (id: string, value: boolean) => void;
-  /** Retires a garment from rotation, or brings it back. */
-  setGarmentArchived: (id: string, value: boolean) => void;
+  /** Flips a garment's favourite flag. Returns `false` when the id is unknown. */
+  toggleGarmentFavorite: (id: string) => boolean;
+  /** Marks a garment as temporarily unavailable. Returns `false` when the id is unknown. */
+  setGarmentLaundry: (id: string, value: boolean) => boolean;
+  /** Retires a garment from rotation, or brings it back. Returns `false` when the id is unknown. */
+  setGarmentArchived: (id: string, value: boolean) => boolean;
 
   /**
    * Saves an outfit of at least two wardrobe pieces. If an outfit with the same set of pieces
@@ -74,8 +75,8 @@ export interface WardrobeActions {
   updateOutfit: (id: string, patch: OutfitPatch) => Outfit | null;
   /** Removes an outfit and its plans. Wear logs keep their pieces and lose the `outfitId`. */
   removeOutfit: (id: string) => boolean;
-  /** Flips an outfit's favourite flag. */
-  toggleOutfitFavorite: (id: string) => void;
+  /** Flips an outfit's favourite flag. Returns `false` when the id is unknown. */
+  toggleOutfitFavorite: (id: string) => boolean;
 
   /** Records something worn on a day. */
   logWear: (input: LogWearInput) => WearLog;
@@ -98,9 +99,10 @@ export interface WardrobeActions {
   /**
    * Removes every garment that came from the demo capsule, with the usual clean-up.
    *
-   * @returns How many garments were removed.
+   * @returns How many garments were removed, and the photos only they used (a sample piece can
+   * have been given one). Delete those with `deleteImage`.
    */
-  removeDemoWardrobe: () => number;
+  removeDemoWardrobe: () => RemoveDemoResult;
   /**
    * Replaces the whole wardrobe, for restoring a backup. Records are validated one by one and
    * links between them are repaired; nothing invalid gets in.
@@ -157,22 +159,23 @@ export const useWardrobeStore = create<WardrobeState>()(
         },
         toggleGarmentFavorite: (id) => {
           const garment = get().garments.find((candidate) => candidate.id === id);
-          if (garment)
-            apply((data) => logic.updateGarment(data, id, { favorite: !garment.favorite }, context));
+          if (!garment) return false;
+          apply((data) => logic.updateGarment(data, id, { favorite: !garment.favorite }, context));
+          return true;
         },
-        setGarmentLaundry: (id, value) => {
-          apply((data) => logic.updateGarment(data, id, { inLaundry: value }, context));
-        },
-        setGarmentArchived: (id, value) => {
-          apply((data) => logic.updateGarment(data, id, { archived: value }, context));
-        },
+        setGarmentLaundry: (id, value) =>
+          apply((data) => logic.updateGarment(data, id, { inLaundry: value }, context)).garment !== null,
+        setGarmentArchived: (id, value) =>
+          apply((data) => logic.updateGarment(data, id, { archived: value }, context)).garment !== null,
 
         saveOutfit: (input) => apply((data) => logic.saveOutfit(data, input, context)).outfit,
         updateOutfit: (id, patch) => apply((data) => logic.updateOutfit(data, id, patch, context)).outfit,
         removeOutfit: (id) => apply((data) => logic.removeOutfit(data, id)).removed,
         toggleOutfitFavorite: (id) => {
           const outfit = get().outfits.find((candidate) => candidate.id === id);
-          if (outfit) apply((data) => logic.updateOutfit(data, id, { favorite: !outfit.favorite }, context));
+          if (!outfit) return false;
+          apply((data) => logic.updateOutfit(data, id, { favorite: !outfit.favorite }, context));
+          return true;
         },
 
         logWear: (input) => apply((data) => logic.logWear(data, input, context)).wearLog,
@@ -184,10 +187,10 @@ export const useWardrobeStore = create<WardrobeState>()(
 
         loadDemoWardrobe: () => apply((data) => logic.addDemoGarments(data, context)).added,
         removeDemoWardrobe: () => {
-          const demoIds = get()
-            .garments.filter((garment) => garment.source === 'demo')
-            .map((garment) => garment.id);
-          return apply((data) => logic.removeGarments(data, demoIds, context)).removed.length;
+          const before = get().garments;
+          const demoIds = before.filter((garment) => garment.source === 'demo').map((garment) => garment.id);
+          const removed = apply((data) => logic.removeGarments(data, demoIds, context)).removed.length;
+          return { removed, orphanedImageRefs: logic.orphanedImageRefs(before, get().garments) };
         },
         replaceAll: (incoming) => {
           const before = get().garments;

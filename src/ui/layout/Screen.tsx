@@ -24,6 +24,13 @@ export interface ScreenProps {
   padded?: boolean;
   /** Move the content and footer out of the keyboard's way. Defaults to `true`. */
   keyboardAvoiding?: boolean;
+  /**
+   * Hand the whole area under the header to the content: no width cap and no padding. For a
+   * screen whose content scrolls itself across the window (a virtualised grid, a chat) and caps
+   * its own column, so the scrollbar sits at the window's edge. Not for use with `scroll`.
+   * Defaults to `false`.
+   */
+  fill?: boolean;
   /** Extra style for the content container (the capped, centred column). */
   contentStyle?: StyleProp<ViewStyle>;
   /** Pull-to-refresh control. Only used when `scroll` is on. */
@@ -71,6 +78,7 @@ export function Screen({
   edges = DEFAULT_EDGES,
   padded = true,
   keyboardAvoiding = true,
+  fill = false,
   contentStyle,
   refreshControl,
   scrollRef,
@@ -120,6 +128,8 @@ export function Screen({
           >
             <View style={[styles.frame, styles.flex, padded && styles.padded, contentStyle]}>{children}</View>
           </ScrollView>
+        ) : fill ? (
+          <View style={[styles.flex, contentStyle]}>{children}</View>
         ) : (
           <View
             style={[

@@ -12,7 +12,13 @@ export interface ScreenHeaderProps {
   subtitle?: string;
   /** Shows a back button and calls this when it is pressed. */
   onBack?: () => void;
-  /** Screen reader label of the back button. Defaults to "Back". */
+  /**
+   * Makes the back button a close button: a cross in place of the chevron, announced as "Close".
+   * For a screen that opens over another as a task of its own (the add flow, the paywall, a
+   * tool) rather than a step deeper into the same place. Defaults to `false`.
+   */
+  closes?: boolean;
+  /** Screen reader label of the back button. Defaults to "Back", or "Close" with `closes`. */
   backLabel?: string;
   /** Actions at the trailing edge: one or two `IconButton`s, or a small `Button`. */
   right?: ReactNode;
@@ -48,7 +54,8 @@ export function ScreenHeader({
   title,
   subtitle,
   onBack,
-  backLabel = 'Back',
+  closes = false,
+  backLabel = closes ? 'Close' : 'Back',
   right,
   size = 'large',
   flush = false,
@@ -64,7 +71,7 @@ export function ScreenHeader({
         <View style={styles.bar}>
           <View style={styles.back}>
             <IconButton
-              icon="chevron-back"
+              icon={closes ? 'close' : 'chevron-back'}
               accessibilityLabel={backLabel}
               onPress={onBack}
               testID={testID ? `${testID}-back` : 'header-back'}

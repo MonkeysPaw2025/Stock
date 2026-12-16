@@ -103,6 +103,37 @@ describe('request building', () => {
     expect(JSON.parse(init.body ?? '')).toEqual(GENERATE_REQUEST);
   });
 
+  it('never sends the name of the place the forecast is for', async () => {
+    const weather = {
+      temperatureC: 8,
+      feelsLikeC: 5,
+      highC: 10,
+      lowC: 3,
+      precipitationProbability: 70,
+      precipitationMm: 4,
+      windKph: 20,
+      condition: 'rain' as const,
+      isDay: true,
+      locationName: 'Springfield, Oregon',
+      fetchedAt: '2026-12-15T07:00:00.000Z',
+    };
+    const { client, fetchMock } = makeClient(async (url) =>
+      url.endsWith(API_ROUTES.stylistChat) ? jsonResponse(CHAT_RESPONSE) : jsonResponse({ outfits: [] }),
+    );
+    await client.generateOutfits({ ...GENERATE_REQUEST, context: { ...GENERATE_REQUEST.context, weather } });
+    await client.stylistChat({ ...CHAT_REQUEST, weather });
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    for (const [, init] of fetchMock.mock.calls as [string, FetchInit][]) {
+      expect(init.body).not.toContain('Springfield');
+      expect(init.body).toContain('"condition":"rain"');
+    }
+    const [, generate] = fetchMock.mock.calls[0] as [string, FetchInit];
+    expect(JSON.parse(generate.body ?? '').context.weather).toEqual({ ...weather, locationName: null });
+    // The caller's own object is left as it was.
+    expect(weather.locationName).toBe('Springfield, Oregon');
+  });
+
   it('uses GET with no body or content type for health, and no Authorization without a token', async () => {
     const { client, fetchMock } = makeClient(async () =>
       jsonResponse({ ok: true, aiConfigured: false, version: '1.0.0' }),

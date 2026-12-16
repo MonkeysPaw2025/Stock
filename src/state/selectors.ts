@@ -74,11 +74,35 @@ export function pickGarments(index: ReadonlyMap<string, Garment>, itemIds: reado
   return garments;
 }
 
+/**
+ * Whether a garment takes one of the free tier's places. Sample pieces (the demo capsule,
+ * `source: 'demo'`) never do: trying the app with samples must not use up the allowance.
+ * Everything the user added counts, archived and in-laundry pieces included.
+ */
+export function countsTowardItemLimit(garment: Pick<Garment, 'source'>): boolean {
+  return garment.source !== 'demo';
+}
+
+/**
+ * How many garments count towards the free-tier limit: every piece except the samples. Pass the
+ * result to {@link computeItemLimit} as `used`.
+ */
+export const selectLimitedGarmentCount: (garments: readonly Garment[]) => number = (garments) =>
+  limitedGarmentCount(garments).count;
+
+// Boxed, because the identity cache stores objects.
+const limitedGarmentCount: (garments: readonly Garment[]) => { count: number } = memoizeByIdentity(
+  (garments) => ({ count: garments.reduce((count, garment) => count + (countsTowardItemLimit(garment) ? 1 : 0), 0) }),
+);
+
 /** Where the wardrobe stands against the free-tier size limit. */
 export interface ItemLimit {
   /** Most garments allowed, or `null` when there is no limit (Pro, or the limit is disabled). */
   limit: number | null;
-  /** Garments in the wardrobe. Archived and demo pieces count like any other. */
+  /**
+   * Garments that count towards the limit: everything the user added, archived pieces included.
+   * Sample pieces (`source: 'demo'`) are left out, so this can be lower than the wardrobe's size.
+   */
   used: number;
   /** Garments that can still be added, or `null` when there is no limit. Never negative. */
   remaining: number | null;
@@ -89,6 +113,8 @@ export interface ItemLimit {
 /**
  * Computes the item limit.
  *
+ * @param used Garments that count towards the limit: `selectLimitedGarmentCount(garments)`, not
+ * `garments.length`, because sample pieces are free.
  * @param freeLimit The free-tier limit; `0` (or anything that is not a positive number) disables it.
  */
 export function computeItemLimit(

@@ -1,10 +1,6 @@
-import { Text, View } from 'react-native';
+import { InsightsScreen } from '@/features/insights';
 
-// Placeholder. Replaced by the real screen.
-export default function InsightsScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Insights</Text>
-    </View>
-  );
+/** Insights: what the wardrobe and the wear history say, as findings to act on. */
+export default function InsightsRoute() {
+  return <InsightsScreen />;
 }

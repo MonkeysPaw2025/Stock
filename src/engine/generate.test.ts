@@ -970,7 +970,7 @@ describe('compareOutfits', () => {
       makeContext('formal'),
     );
     expect(result.winner).toBe('b');
-    expect(result.deciding).toMatch(/^B wins on formality\. In A, /);
+    expect(result.deciding).toMatch(/^B wins on formality\. What held A back: [a-z]/);
     expect(result.deciding).toMatch(/running shoes/i);
   });
 

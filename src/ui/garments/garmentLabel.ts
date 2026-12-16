@@ -10,6 +10,7 @@ export interface GarmentLabelInput {
   name: string;
   favorite?: boolean;
   inLaundry?: boolean;
+  archived?: boolean;
   /** Times worn, or `null`/`undefined` when the tile does not show it. */
   wearCount?: number | null;
 }
@@ -31,8 +32,10 @@ export function wearCountBadge(count: number): string {
 /** One sentence for a screen reader: the name, then whatever the badges show. */
 export function garmentTileLabel(input: GarmentLabelInput): string {
   const parts = [input.name.trim() || 'Garment'];
-  if (input.favorite) parts.push('favorite');
-  if (input.inLaundry) parts.push('in laundry');
+  if (input.favorite) parts.push('favourite');
+  // An archived piece is out of rotation whether or not it is also in the laundry.
+  if (input.archived) parts.push('archived');
+  else if (input.inLaundry) parts.push('in the laundry');
   if (input.wearCount !== null && input.wearCount !== undefined) {
     parts.push(wearCountPhrase(input.wearCount).toLowerCase());
   }

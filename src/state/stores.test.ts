@@ -561,8 +561,11 @@ describe('wardrobe store actions', () => {
     const garment = wardrobe.addGarment(attributes(0));
     const listener = vi.fn();
     const unsubscribe = useWardrobeStore.subscribe(listener);
-    wardrobe.setGarmentLaundry(garment.id, false);
-    wardrobe.setGarmentArchived('ghost', true);
+    expect(wardrobe.setGarmentLaundry(garment.id, false)).toBe(true);
+    expect(wardrobe.setGarmentArchived('ghost', true)).toBe(false);
+    expect(wardrobe.setGarmentLaundry('ghost', true)).toBe(false);
+    expect(wardrobe.toggleGarmentFavorite('ghost')).toBe(false);
+    expect(wardrobe.toggleOutfitFavorite('ghost')).toBe(false);
     wardrobe.removeOutfit('ghost');
     wardrobe.removePlan('2026-12-16');
     expect(listener).not.toHaveBeenCalled();
@@ -598,12 +601,31 @@ describe('wardrobe store actions', () => {
       note: null,
     });
 
-    expect(wardrobe.removeDemoWardrobe()).toBe(DEMO_GARMENTS.length);
+    expect(wardrobe.removeDemoWardrobe()).toEqual({ removed: DEMO_GARMENTS.length, orphanedImageRefs: [] });
     const after = useWardrobeStore.getState();
     expect(after.garments.map((garment) => garment.id)).toEqual([own.id]);
     expect(after.outfits).toEqual([]);
     expect(after.plans).toEqual([]);
     expect(after.wearLogs.map((log) => [log.itemIds, log.outfitId])).toEqual([[[own.id], null]]);
+  });
+
+  it('reports the photos only the removed sample pieces used', async () => {
+    const { useWardrobeStore } = await boot();
+    const wardrobe = useWardrobeStore.getState();
+    const own = wardrobe.addGarment({ ...attributes(0), name: 'My own jacket', imageRef: 'stock-file:shared.jpg' });
+    wardrobe.loadDemoWardrobe();
+    const [first, second] = useWardrobeStore.getState().garments.filter((garment) => garment.source === 'demo');
+    if (!first || !second) throw new Error('demo garments are missing');
+    // A sample piece can be given a photo of the user's; it stays a sample piece.
+    wardrobe.updateGarment(first.id, { imageRef: 'stock-file:sample.jpg' });
+    wardrobe.updateGarment(second.id, { imageRef: 'stock-file:shared.jpg' });
+
+    const result = wardrobe.removeDemoWardrobe();
+    expect(result.removed).toBe(DEMO_GARMENTS.length);
+    // The photo the user's own piece still shows is not reported.
+    expect(result.orphanedImageRefs).toEqual(['stock-file:sample.jpg']);
+    expect(useWardrobeStore.getState().garments.map((garment) => garment.id)).toEqual([own.id]);
+    expect(wardrobe.removeDemoWardrobe()).toEqual({ removed: 0, orphanedImageRefs: [] });
   });
 
   it('replaces everything from a backup, repairing links and reporting orphaned photos', async () => {

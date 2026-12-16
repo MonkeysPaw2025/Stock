@@ -96,3 +96,29 @@ export async function getDeviceCoordinates(): Promise<DeviceCoordinatesResult> {
   const position = await currentPositionWithTimeout();
   return position ? toResult(position.coords) : { status: 'unavailable' };
 }
+
+/**
+ * Where location permission stands.
+ *
+ * - `granted`: the app may read the position.
+ * - `undetermined`: the user has not been asked, or dismissed the prompt without choosing.
+ * - `denied`: refused, and the system will show the prompt again if asked.
+ * - `blocked`: refused for good; only the system (or browser) settings can change it.
+ * - `unknown`: this platform cannot say.
+ */
+export type LocationPermission = 'granted' | 'undetermined' | 'denied' | 'blocked' | 'unknown';
+
+/**
+ * The current permission, read without ever showing the system prompt, so a screen can say what
+ * to do after a refusal. Never throws.
+ */
+export async function readLocationPermission(): Promise<LocationPermission> {
+  try {
+    const permission = await Location.getForegroundPermissionsAsync();
+    if (permission.granted || permission.status === Location.PermissionStatus.GRANTED) return 'granted';
+    if (permission.status === Location.PermissionStatus.UNDETERMINED) return 'undetermined';
+    return permission.canAskAgain ? 'denied' : 'blocked';
+  } catch {
+    return 'unknown';
+  }
+}

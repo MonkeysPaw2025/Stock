@@ -87,6 +87,14 @@ export interface SetPlanInput {
   note: string | null;
 }
 
+/** What `removeDemoWardrobe` reports back. */
+export interface RemoveDemoResult {
+  /** How many garments were removed. */
+  removed: number;
+  /** Image refs only the removed garments used. Delete them with `deleteImage`. */
+  orphanedImageRefs: string[];
+}
+
 /** What `replaceAll` and `clearAll` report back. */
 export interface ReplaceWardrobeResult {
   /** Records that were not kept: invalid ones, duplicates, and ones whose links could not be repaired. */

@@ -1,10 +1,5 @@
-import { Text, View } from 'react-native';
+import { BuilderScreen } from '@/features/outfits';
 
-// Placeholder. Replaced by the real screen.
-export default function OutfitBuilderScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Outfit builder</Text>
-    </View>
-  );
+export default function OutfitBuilderRoute() {
+  return <BuilderScreen />;
 }

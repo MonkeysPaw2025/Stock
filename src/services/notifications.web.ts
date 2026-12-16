@@ -5,7 +5,7 @@
  */
 import type { ReminderSyncResult, SyncDailyReminder } from './notifications.types';
 
-export type { DailyReminderSetting, ReminderSyncResult } from './notifications.types';
+export type { DailyReminderSetting, ReminderSyncOptions, ReminderSyncResult } from './notifications.types';
 
 /**
  * Web stand-in for the native reminder sync. Resolves with `scheduled: false`, and with reason

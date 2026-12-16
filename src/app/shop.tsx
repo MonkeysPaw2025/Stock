@@ -1,10 +1,6 @@
-import { Text, View } from 'react-native';
+import { ShopScreen } from '@/features/shop';
 
-// Placeholder. Replaced by the real screen.
-export default function ShopScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Should I buy this?</Text>
-    </View>
-  );
+/** Purchase advice: should I buy this piece, given what I already own. */
+export default function ShopRoute() {
+  return <ShopScreen />;
 }

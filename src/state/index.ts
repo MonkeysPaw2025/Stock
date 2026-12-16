@@ -40,10 +40,12 @@ export {
 // Selectors for use outside React or inside a store selector
 export {
   computeItemLimit,
+  countsTowardItemLimit,
   pickGarments,
   selectActiveGarments,
   selectGarmentIndex,
   selectLastWornDays,
+  selectLimitedGarmentCount,
   selectOutfitIndex,
   selectWearCounts,
   selectWearLogsByDay,
@@ -63,6 +65,7 @@ export type {
   OutfitPatch,
   ProfileData,
   ProfilePatch,
+  RemoveDemoResult,
   ReplaceWardrobeResult,
   SaveOutfitInput,
   SetPlanInput,

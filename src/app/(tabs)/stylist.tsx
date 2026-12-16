@@ -1,10 +1,6 @@
-import { Text, View } from 'react-native';
+import { StylistScreen } from '@/features/stylist';
 
-// Placeholder. Replaced by the real screen.
-export default function StylistScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Stylist</Text>
-    </View>
-  );
+/** The Stylist tab. `?prompt=...` asks that question as soon as the tab opens. */
+export default function StylistRoute() {
+  return <StylistScreen />;
 }

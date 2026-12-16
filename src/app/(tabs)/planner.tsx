@@ -1,10 +1,5 @@
-import { Text, View } from 'react-native';
+import { PlannerScreen } from '@/features/planner';
 
-// Placeholder. Replaced by the real screen.
-export default function PlannerScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Planner</Text>
-    </View>
-  );
+export default function PlannerRoute() {
+  return <PlannerScreen />;
 }

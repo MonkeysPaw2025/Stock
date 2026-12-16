@@ -12,7 +12,15 @@ import { routes } from '@/routes';
 import { deleteImage, saveImage } from '@/services';
 import { DEMO_GARMENTS } from '@/shared/demo';
 import type { GarmentColor, Level, OutfitScore, WeatherCondition } from '@/shared/domain';
-import { FORMALITY_LABELS, NAMED_COLORS, OCCASION_INFO, OCCASIONS, VIBE_LABELS, VIBES, WARMTH_LABELS } from '@/shared/taxonomy';
+import {
+  FORMALITY_LABELS,
+  NAMED_COLORS,
+  OCCASION_INFO,
+  OCCASIONS,
+  VIBE_LABELS,
+  VIBES,
+  WARMTH_LABELS,
+} from '@/shared/taxonomy';
 import type { Occasion, Pattern, Subcategory, Vibe } from '@/shared/taxonomy';
 import { MAX_CONTENT_WIDTH, ThemeProvider, typography, useTheme } from '@/theme';
 import type { ThemeMode, TypographyVariant } from '@/theme';
@@ -85,7 +93,12 @@ const outfit = (...names: string[]): GarmentTileData[] => names.map(garmentNamed
 
 const OUTFIT_TWO = outfit('White crew tee', 'Dark indigo jeans');
 const OUTFIT_THREE = outfit('Light blue Oxford shirt', 'Beige chinos', 'Brown penny loafers');
-const OUTFIT_FOUR = outfit('Olive field jacket', 'White crew tee', 'Light wash jeans', 'White leather sneakers');
+const OUTFIT_FOUR = outfit(
+  'Olive field jacket',
+  'White crew tee',
+  'Light wash jeans',
+  'White leather sneakers',
+);
 const OUTFIT_FIVE = outfit(
   'Navy blazer',
   'White dress shirt',
@@ -124,7 +137,12 @@ const score = (total: number, verdict: OutfitScore['verdict']): OutfitScore => (
   notes: [],
 });
 
-const PATTERN_SAMPLES: readonly { subcategory: Subcategory; pattern: Pattern; colors: [string, string]; label: string }[] = [
+const PATTERN_SAMPLES: readonly {
+  subcategory: Subcategory;
+  pattern: Pattern;
+  colors: [string, string];
+  label: string;
+}[] = [
   { subcategory: 'longsleeve', pattern: 'striped', colors: ['#1B2A49', '#FAFAFA'], label: 'Striped' },
   { subcategory: 'shirt', pattern: 'checked', colors: ['#C62828', '#111111'], label: 'Checked' },
   { subcategory: 'dress', pattern: 'dotted', colors: ['#111111', '#FAFAFA'], label: 'Dotted' },
@@ -211,7 +229,9 @@ function TypeSection() {
         <Stack gap="sm">
           {TEXT_VARIANTS.map((variant) => (
             <Text key={variant} variant={variant}>
-              {variant === 'overline' ? 'Overline label' : `${variant[0]?.toUpperCase()}${variant.slice(1)} text`}
+              {variant === 'overline'
+                ? 'Overline label'
+                : `${variant[0]?.toUpperCase()}${variant.slice(1)} text`}
             </Text>
           ))}
         </Stack>
@@ -233,10 +253,23 @@ function TypeSection() {
   );
 }
 
-function SwatchBlock({ background, tone, label }: { background: 'accent' | 'inverse'; tone: TextTone; label: string }) {
+function SwatchBlock({
+  background,
+  tone,
+  label,
+}: {
+  background: 'accent' | 'inverse';
+  tone: TextTone;
+  label: string;
+}) {
   const theme = useTheme();
   return (
-    <View style={[styles.swatchBlock, { backgroundColor: theme.colors[background], borderRadius: theme.radius.md }]}>
+    <View
+      style={[
+        styles.swatchBlock,
+        { backgroundColor: theme.colors[background], borderRadius: theme.radius.md },
+      ]}
+    >
       <Text variant="label" tone={tone}>
         {label}
       </Text>
@@ -250,7 +283,11 @@ function LayoutSection() {
     <Section
       title="Layout"
       description="Row, Stack, Divider, Spacer and this section's own header."
-      action={{ label: 'See all', onPress: () => toast.show('Section action pressed'), testID: 'gallery-section-action' }}
+      action={{
+        label: 'See all',
+        onPress: () => toast.show('Section action pressed'),
+        testID: 'gallery-section-action',
+      }}
       testID="gallery-layout"
     >
       <Card>
@@ -315,7 +352,12 @@ function ButtonSection() {
           <IconButton icon="options-outline" variant="filled" accessibilityLabel="Filled icon button" />
           <IconButton icon="add" variant="outline" accessibilityLabel="Outline icon button" />
           <IconButton icon="close" size="sm" variant="filled" accessibilityLabel="Small icon button" />
-          <IconButton icon="camera-outline" size="lg" variant="outline" accessibilityLabel="Large icon button" />
+          <IconButton
+            icon="camera-outline"
+            size="lg"
+            variant="outline"
+            accessibilityLabel="Large icon button"
+          />
           <IconButton
             icon={liked ? 'heart' : 'heart-outline'}
             tone={liked ? 'accent' : 'default'}
@@ -378,7 +420,13 @@ function ChipSection() {
         </Stack>
         <Stack gap="sm">
           <Text variant="label">Colour dots</Text>
-          <ChipGroup multiple options={COLOR_FILTERS} value={colors} onChange={setColors} accessibilityLabel="Colours" />
+          <ChipGroup
+            multiple
+            options={COLOR_FILTERS}
+            value={colors}
+            onChange={setColors}
+            accessibilityLabel="Colours"
+          />
         </Stack>
         <Row gap="sm" wrap>
           <Chip label="Static tag" size="sm" />
@@ -421,7 +469,14 @@ function FieldSection() {
   return (
     <Section title="Fields" testID="gallery-fields">
       <Stack gap="lg">
-        <TextField label="Name" value={name} onChangeText={setName} maxLength={80} showCount testID="gallery-field-name" />
+        <TextField
+          label="Name"
+          value={name}
+          onChangeText={setName}
+          maxLength={80}
+          showCount
+          testID="gallery-field-name"
+        />
         <TextField
           label="Brand"
           value={brand}
@@ -441,7 +496,12 @@ function FieldSection() {
         />
         <TextField label="Notes" value={notes} onChangeText={setNotes} multiline maxLength={500} showCount />
         <TextField label="Disabled" value="Cannot be edited" onChangeText={() => undefined} disabled />
-        <SearchField value={query} onChangeText={setQuery} placeholder="Search your wardrobe" testID="gallery-search" />
+        <SearchField
+          value={query}
+          onChangeText={setQuery}
+          placeholder="Search your wardrobe"
+          testID="gallery-search"
+        />
         <SearchField value={emptyQuery} onChangeText={setEmptyQuery} />
       </Stack>
     </Section>
@@ -462,7 +522,13 @@ function SettingSection() {
     <Section title="Toggles, steppers and levels" testID="gallery-settings">
       <Card padding="none">
         <View style={styles.cardRow}>
-          <ToggleRow label="Haptics" icon="phone-portrait-outline" value={haptics} onValueChange={setHaptics} testID="gallery-toggle-haptics" />
+          <ToggleRow
+            label="Haptics"
+            icon="phone-portrait-outline"
+            value={haptics}
+            onValueChange={setHaptics}
+            testID="gallery-toggle-haptics"
+          />
         </View>
         <Divider inset="lg" />
         <View style={styles.cardRow}>
@@ -480,7 +546,14 @@ function SettingSection() {
       </Card>
       <Card>
         <Stack gap="lg">
-          <Stepper label="Warmth" value={level} onChange={setLevel} min={1} max={5} testID="gallery-stepper-level" />
+          <Stepper
+            label="Warmth"
+            value={level}
+            onChange={setLevel}
+            min={1}
+            max={5}
+            testID="gallery-stepper-level"
+          />
           <Divider />
           <Row justify="between">
             <Text variant="bodyStrong">Reminder time</Text>
@@ -502,7 +575,13 @@ function SettingSection() {
       </Card>
       <Card>
         <Stack gap="xl">
-          <LevelPicker label="Formality" value={formality} onChange={setFormality} labels={FORMALITY_LABELS} testID="gallery-level-formality" />
+          <LevelPicker
+            label="Formality"
+            value={formality}
+            onChange={setFormality}
+            labels={FORMALITY_LABELS}
+            testID="gallery-level-formality"
+          />
           <LevelPicker label="Warmth" value={warmth} onChange={setWarmth} labels={WARMTH_LABELS} />
         </Stack>
       </Card>
@@ -550,7 +629,13 @@ function ListSection() {
   return (
     <Section title="List rows" testID="gallery-list">
       <Card padding="none">
-        <ListRow title="Units" icon="thermometer-outline" value="Metric" onPress={() => toast.show('Units')} testID="gallery-row-units" />
+        <ListRow
+          title="Units"
+          icon="thermometer-outline"
+          value="Metric"
+          onPress={() => toast.show('Units')}
+          testID="gallery-row-units"
+        />
         <Divider inset={50} />
         <ListRow
           title="Location"
@@ -560,7 +645,12 @@ function ListSection() {
           onPress={() => undefined}
         />
         <Divider inset={50} />
-        <ListRow title="Back up wardrobe" icon="cloud-upload-outline" trailing={<Badge label="New" tone="accent" size="sm" />} onPress={() => undefined} />
+        <ListRow
+          title="Back up wardrobe"
+          icon="cloud-upload-outline"
+          trailing={<Badge label="New" tone="accent" size="sm" />}
+          onPress={() => undefined}
+        />
         <Divider inset={50} />
         <ListRow title="Version" icon="information-circle-outline" value="1.0.0" />
         <Divider inset={50} />
@@ -594,7 +684,12 @@ function FeedbackSection() {
         action={{ label: 'Open settings', onPress: () => undefined }}
       />
       {dismissed ? (
-        <Button label="Show the error banner again" variant="ghost" size="sm" onPress={() => setDismissed(false)} />
+        <Button
+          label="Show the error banner again"
+          variant="ghost"
+          size="sm"
+          onPress={() => setDismissed(false)}
+        />
       ) : (
         <Banner
           tone="danger"
@@ -665,9 +760,22 @@ function OverlaySection() {
   return (
     <Section title="Overlays" description="Sheet, toast and confirm dialog." testID="gallery-overlays">
       <Stack gap="sm">
-        <Button label="Open sheet" variant="secondary" icon="chevron-up" fullWidth onPress={() => setSheetOpen(true)} testID="gallery-open-sheet" />
+        <Button
+          label="Open sheet"
+          variant="secondary"
+          icon="chevron-up"
+          fullWidth
+          onPress={() => setSheetOpen(true)}
+          testID="gallery-open-sheet"
+        />
         <Row gap="sm">
-          <Button label="Toast" variant="secondary" style={styles.grow} onPress={() => toast.show('Outfit saved')} testID="gallery-toast" />
+          <Button
+            label="Toast"
+            variant="secondary"
+            style={styles.grow}
+            onPress={() => toast.show('Outfit saved')}
+            testID="gallery-toast"
+          />
           <Button
             label="Success"
             variant="secondary"
@@ -704,7 +812,13 @@ function OverlaySection() {
             }}
             testID="gallery-confirm"
           />
-          <Button label="Plain dialog" variant="secondary" style={styles.grow} onPress={() => setDialogOpen(true)} testID="gallery-dialog" />
+          <Button
+            label="Plain dialog"
+            variant="secondary"
+            style={styles.grow}
+            onPress={() => setDialogOpen(true)}
+            testID="gallery-dialog"
+          />
         </Row>
         <Text variant="caption" tone="muted" testID="gallery-confirm-result">
           {`Last answer: ${answer}`}
@@ -716,13 +830,38 @@ function OverlaySection() {
         onClose={() => setSheetOpen(false)}
         title="Plan this outfit"
         description="Pick the occasion and add a note."
-        footer={<Button label="Save plan" fullWidth onPress={() => setSheetOpen(false)} testID="gallery-sheet-save" />}
+        footer={
+          <Button
+            label="Save plan"
+            fullWidth
+            onPress={() => setSheetOpen(false)}
+            testID="gallery-sheet-save"
+          />
+        }
         testID="gallery-sheet"
       >
         <Stack gap="lg">
-          <OutfitCard name="Navy blazer and tailored trousers" garments={OUTFIT_FIVE} occasion="work" layout="compact" score={score(88, 'great')} />
-          <ChipGroup options={OCCASION_OPTIONS.map(({ value, label }) => ({ value, label }))} value={occasion} onChange={setOccasion} accessibilityLabel="Occasion" />
-          <TextField label="Note" value={note} onChangeText={setNote} placeholder="Client lunch at one" multiline testID="gallery-sheet-note" />
+          <OutfitCard
+            name="Navy blazer and tailored trousers"
+            garments={OUTFIT_FIVE}
+            occasion="work"
+            layout="compact"
+            score={score(88, 'great')}
+          />
+          <ChipGroup
+            options={OCCASION_OPTIONS.map(({ value, label }) => ({ value, label }))}
+            value={occasion}
+            onChange={setOccasion}
+            accessibilityLabel="Occasion"
+          />
+          <TextField
+            label="Note"
+            value={note}
+            onChangeText={setNote}
+            placeholder="Client lunch at one"
+            multiline
+            testID="gallery-sheet-note"
+          />
           <Banner message="The sheet scrolls when its content is taller than the screen." />
         </Stack>
       </Sheet>
@@ -808,10 +947,16 @@ function GarmentSection({ columnWidth }: { columnWidth: number }) {
   const theme = useTheme();
 
   const toggle = (name: string): void =>
-    setSelected((current) => (current.includes(name) ? current.filter((entry) => entry !== name) : [...current, name]));
+    setSelected((current) =>
+      current.includes(name) ? current.filter((entry) => entry !== name) : [...current, name],
+    );
 
   return (
-    <Section title="Garments" description="Glyphs for every demo piece, then tiles and their states." testID="gallery-garments">
+    <Section
+      title="Garments"
+      description="Glyphs for every demo piece, then tiles and their states."
+      testID="gallery-garments"
+    >
       <View style={styles.grid}>
         {GARMENTS.map((garment) => (
           <View key={garment.name} style={{ width: tileWidth }}>
@@ -869,13 +1014,22 @@ function GarmentSection({ columnWidth }: { columnWidth: number }) {
         </View>
         <View style={{ width: tileWidth }}>
           <GarmentTile
-            garment={{ ...garmentNamed('Olive polo'), name: 'Missing photo', imageRef: 'stock-idb:gallery-missing-photo' }}
+            garment={{
+              ...garmentNamed('Olive polo'),
+              name: 'Missing photo',
+              imageRef: 'stock-idb:gallery-missing-photo',
+            }}
             caption="Falls back to the glyph"
             onPress={() => undefined}
           />
         </View>
         <View style={{ width: tileWidth }}>
-          <GarmentTile garment={{ ...garmentNamed('Black puffer'), favorite: true, inLaundry: true }} wearCount={128} caption="Every badge" onPress={() => undefined} />
+          <GarmentTile
+            garment={{ ...garmentNamed('Black puffer'), favorite: true, inLaundry: true }}
+            wearCount={128}
+            caption="Every badge"
+            onPress={() => undefined}
+          />
         </View>
         {['Navy blazer', 'Beige chinos', 'Brown penny loafers'].map((name) => (
           <View key={name} style={{ width: tileWidth }}>
@@ -897,7 +1051,11 @@ function OutfitSection({ columnWidth }: { columnWidth: number }) {
   const toast = useToast();
   const half = Math.floor((columnWidth - 12) / 2);
   return (
-    <Section title="Outfits" description="Collages of two to eight pieces, then cards." testID="gallery-outfits">
+    <Section
+      title="Outfits"
+      description="Collages of two to eight pieces, then cards."
+      testID="gallery-outfits"
+    >
       <Row gap="md" align="start">
         <OutfitCollage garments={OUTFIT_TWO} width={half} testID="gallery-collage-2" />
         <OutfitCollage garments={OUTFIT_THREE} width={half} testID="gallery-collage-3" />
@@ -910,7 +1068,12 @@ function OutfitSection({ columnWidth }: { columnWidth: number }) {
         <OutfitCollage garments={OUTFIT_SEVEN} width={half} testID="gallery-collage-7" />
         <OutfitCollage garments={OUTFIT_EIGHT} width={half} testID="gallery-collage-8" />
       </Row>
-      <OutfitCollage garments={OUTFIT_SEVEN} width={columnWidth} height={Math.round(columnWidth * 0.7)} testID="gallery-collage-hero" />
+      <OutfitCollage
+        garments={OUTFIT_SEVEN}
+        width={columnWidth}
+        height={Math.round(columnWidth * 0.7)}
+        testID="gallery-collage-hero"
+      />
       <Row gap="md" align="end" wrap>
         <OutfitCollage garments={OUTFIT_SEVEN} width={96} radius="md" />
         <OutfitCollage garments={OUTFIT_FOUR} width={72} radius="md" />
@@ -946,9 +1109,28 @@ function OutfitSection({ columnWidth }: { columnWidth: number }) {
         rationale="Easy and casual. The white sneakers are a little light for a wet day."
       />
       <Stack gap="sm">
-        <OutfitCard name="Navy blazer and tailored trousers" garments={OUTFIT_FIVE} occasion="work" score={score(88, 'great')} layout="compact" onPress={() => undefined} />
-        <OutfitCard name="White tee and indigo jeans" garments={OUTFIT_TWO} occasion="everyday" score={score(47, 'off')} scoreDisplay="verdict" layout="compact" favorite />
-        <OutfitCard name="No score yet, with a name long enough to wrap onto a second line" garments={OUTFIT_FOUR} layout="compact" />
+        <OutfitCard
+          name="Navy blazer and tailored trousers"
+          garments={OUTFIT_FIVE}
+          occasion="work"
+          score={score(88, 'great')}
+          layout="compact"
+          onPress={() => undefined}
+        />
+        <OutfitCard
+          name="White tee and indigo jeans"
+          garments={OUTFIT_TWO}
+          occasion="everyday"
+          score={score(47, 'off')}
+          scoreDisplay="verdict"
+          layout="compact"
+          favorite
+        />
+        <OutfitCard
+          name="No score yet, with a name long enough to wrap onto a second line"
+          garments={OUTFIT_FOUR}
+          layout="compact"
+        />
       </Stack>
     </Section>
   );
@@ -965,7 +1147,11 @@ function StressSection() {
       action={{ label: 'See everything', onPress: () => undefined }}
       testID="gallery-stress"
     >
-      <Button label="A primary action with a label long enough to wrap onto a second line" icon="sparkles" fullWidth />
+      <Button
+        label="A primary action with a label long enough to wrap onto a second line"
+        icon="sparkles"
+        fullWidth
+      />
       <Row gap="sm">
         <Button label="Save and plan for Friday" variant="secondary" style={styles.grow} />
         <Button label="Remove from wardrobe" variant="danger" icon="trash-outline" style={styles.grow} />
@@ -999,7 +1185,12 @@ function StressSection() {
           onPress={() => undefined}
         />
         <Divider inset={50} />
-        <ListRow title="Location" icon="location-outline" value="Llanfairpwllgwyngyll, Anglesey, Wales" onPress={() => undefined} />
+        <ListRow
+          title="Location"
+          icon="location-outline"
+          value="Llanfairpwllgwyngyll, Anglesey, Wales"
+          onPress={() => undefined}
+        />
       </Card>
       <Row gap="sm" align="stretch">
         <StatTile value="€12,480" label="Wardrobe value" icon="pricetag-outline" />
@@ -1070,7 +1261,11 @@ function Gallery({ mode, onModeChange }: { mode: ThemeMode; onModeChange: (mode:
           right={
             <>
               <IconButton icon="search" accessibilityLabel="Search" onPress={() => toast.show('Search')} />
-              <IconButton icon="ellipsis-horizontal" accessibilityLabel="More" onPress={() => toast.show('More')} />
+              <IconButton
+                icon="ellipsis-horizontal"
+                accessibilityLabel="More"
+                onPress={() => toast.show('More')}
+              />
             </>
           }
           size="compact"
@@ -1082,14 +1277,29 @@ function Gallery({ mode, onModeChange }: { mode: ThemeMode; onModeChange: (mode:
           <Text variant="caption" tone="muted" style={styles.grow}>
             Sticky footer
           </Text>
-          <Button label="Primary" size="sm" onPress={() => toast.show('Footer action')} testID="gallery-footer-action" />
+          <Button
+            label="Primary"
+            size="sm"
+            onPress={() => toast.show('Footer action')}
+            testID="gallery-footer-action"
+          />
         </Row>
       }
       testID="dev-gallery"
     >
       <Stack gap="xxxl">
-        <SegmentedControl options={THEME_OPTIONS} value={mode} onChange={onModeChange} accessibilityLabel="Theme" />
-        <ScreenHeader title="Today" subtitle="Large title, no back button, actions beside it." flush right={<IconButton icon="add" variant="filled" accessibilityLabel="Add" />} />
+        <SegmentedControl
+          options={THEME_OPTIONS}
+          value={mode}
+          onChange={onModeChange}
+          accessibilityLabel="Theme"
+        />
+        <ScreenHeader
+          title="Today"
+          subtitle="Large title, no back button, actions beside it."
+          flush
+          right={<IconButton icon="add" variant="filled" accessibilityLabel="Add" />}
+        />
         <TypeSection />
         <LayoutSection />
         <ButtonSection />

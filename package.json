@@ -68,7 +68,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "e2e": "node e2e/run.mjs",
+    "e2e": "tsx e2e/run.ts",
+    "e2e:shot": "tsx e2e/shot.ts",
     "check": "npm run typecheck && npm run lint && npm test"
   },
   "private": true

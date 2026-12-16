@@ -9,6 +9,8 @@ import { AppState, Platform, Pressable, StyleSheet, Text, View } from 'react-nat
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { initialWindowMetrics, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { DEV_ROUTES_ENABLED } from '@/config';
+import { syncDailyReminder } from '@/services';
 import { flushPersistence, useHydrated, useProfileStore, useSessionStore } from '@/state';
 import { createThemedStyles, HIT_TARGET, MAX_CONTENT_WIDTH, ThemeProvider, useTheme } from '@/theme';
 import { UIProvider } from '@/ui';
@@ -36,6 +38,8 @@ const SCREEN = {
   paywall: 'paywall',
   insights: 'insights',
   settings: 'settings',
+  devGallery: 'dev-gallery',
+  devFeatures: 'dev-features',
 } as const;
 
 /**
@@ -160,6 +164,14 @@ function useForegroundSync() {
     void useSessionStore.getState().refreshWeather();
   }, [location]);
 
+  // A reminder that is on is scheduled again at launch: a restored backup or a reinstall brings
+  // the setting back but not the notification. Never asks for permission here; the settings
+  // screen does that, and shows what stands in the way.
+  useEffect(() => {
+    const reminder = useProfileStore.getState().settings.dailyReminder;
+    if (Platform.OS !== 'web' && reminder.enabled) void syncDailyReminder(reminder, { ask: false });
+  }, []);
+
   useEffect(() => {
     void useSessionStore.getState().checkApi();
     const subscription = AppState.addEventListener('change', (status) => {
@@ -227,6 +239,11 @@ function RootNavigator() {
         {/* And once it is done, onboarding is closed: going there leads back to the tabs. */}
         <Stack.Protected guard={!onboardingCompleted} redirectTo={SCREEN.tabs}>
           <Stack.Screen name={SCREEN.onboarding} options={{ gestureEnabled: false, animation: 'fade' }} />
+        </Stack.Protected>
+        {/* Developer screens: not part of the product, so only a build made for testing has them. */}
+        <Stack.Protected guard={DEV_ROUTES_ENABLED} redirectTo={SCREEN.tabs}>
+          <Stack.Screen name={SCREEN.devGallery} />
+          <Stack.Screen name={SCREEN.devFeatures} />
         </Stack.Protected>
       </Stack>
     </NavigationThemeProvider>

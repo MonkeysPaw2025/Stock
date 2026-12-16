@@ -1,10 +1,6 @@
-import { Text, View } from 'react-native';
+import { ProfileScreen } from '@/features/profile';
 
-// Placeholder. Replaced by the real screen.
-export default function ProfileScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Profile</Text>
-    </View>
-  );
+/** The Profile tab: who the app thinks you are, and the way to everything that is not daily. */
+export default function ProfileRoute() {
+  return <ProfileScreen />;
 }

@@ -47,8 +47,8 @@ function topNote(
  *
  * The winner is the higher total; totals within {@link COMPARE_TIE_MARGIN} points are a tie.
  * `deciding` names the sub-score where the winner gained the most (weighted as in the total) and
- * the concrete reason: the loser's main problem there if it has one, otherwise the winner's main
- * strength. Outfits are referred to as "A" and "B".
+ * the concrete reason: the loser's main problem there if it has one ("What held B back: ..."),
+ * otherwise the winner's main strength. Outfits are referred to as "A" and "B".
  */
 export function compareOutfits(
   a: readonly Garment[],
@@ -106,7 +106,9 @@ export function compareOutfits(
   const problem = topNote(lost.drafts, deciding, 'problem');
   const praise = topNote(won.drafts, deciding, 'praise');
   let sentence: string;
-  if (problem) sentence = `${wonLabel} wins on ${label}. In ${lostLabel}, ${lowerFirst(problem.text)}`;
+  // A note may open with its subject ("The blazer is...") or with a verb ("Reads casual..."), so
+  // it follows a colon rather than being fitted into a sentence about the outfit.
+  if (problem) sentence = `${wonLabel} wins on ${label}. What held ${lostLabel} back: ${lowerFirst(problem.text)}`;
   else if (praise) sentence = `${wonLabel} wins on ${label}. ${praise.text}`;
   else sentence = `${wonLabel} wins on ${label}: ${won.score[deciding]} against ${lost.score[deciding]}.`;
 

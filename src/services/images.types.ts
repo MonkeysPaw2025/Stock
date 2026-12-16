@@ -24,6 +24,11 @@ export interface PickFromLibraryOptions {
   multiple?: boolean;
   /** Most photos returned when `multiple` is on. Defaults to 10, capped at 20. */
   limit?: number;
+  /**
+   * Called when more photos were chosen than the limit allows, with how many were left out.
+   * Only the web picker can return more than it was asked for; say so to the user when it does.
+   */
+  onLeftOut?: (count: number) => void;
 }
 
 /** Options for `prepareUpload`. */

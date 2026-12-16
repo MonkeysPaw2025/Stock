@@ -15,17 +15,17 @@ import { Platform } from 'react-native';
 
 import type { DailyReminderSetting, ReminderSyncResult, SyncDailyReminder } from './notifications.types';
 
-export type { DailyReminderSetting, ReminderSyncResult } from './notifications.types';
+export type { DailyReminderSetting, ReminderSyncOptions, ReminderSyncResult } from './notifications.types';
 
 /** Fixed identifier, so rescheduling replaces the previous reminder instead of adding another. */
 const REMINDER_ID = 'stock-daily-outfits';
 const ANDROID_CHANNEL_ID = 'daily-outfits';
 const REMINDER_BODY = 'Your outfits for today are ready';
 
-async function ensurePermission(): Promise<boolean> {
+async function ensurePermission(ask: boolean): Promise<boolean> {
   const current = await getPermissionsAsync();
   if (current.granted) return true;
-  if (!current.canAskAgain) return false;
+  if (!ask || !current.canAskAgain) return false;
   const requested = await requestPermissionsAsync({
     ios: { allowAlert: true, allowSound: true, allowBadge: false },
   });
@@ -45,9 +45,10 @@ const isValidTime = (reminder: DailyReminderSetting): boolean =>
  * is enabled, asks for notification permission if needed and schedules it daily at the given
  * local time.
  *
- * Call it whenever the reminder setting changes. Never throws.
+ * Call it whenever the reminder setting changes, and once at launch with `{ ask: false }` so a
+ * reminder that is on is scheduled again after a restore or an update. Never throws.
  */
-export const syncDailyReminder: SyncDailyReminder = async (reminder): Promise<ReminderSyncResult> => {
+export const syncDailyReminder: SyncDailyReminder = async (reminder, options = {}): Promise<ReminderSyncResult> => {
   try {
     await cancelScheduledNotificationAsync(REMINDER_ID);
   } catch {
@@ -57,7 +58,7 @@ export const syncDailyReminder: SyncDailyReminder = async (reminder): Promise<Re
   if (!isValidTime(reminder)) return { scheduled: false, reason: 'unsupported' };
 
   try {
-    if (!(await ensurePermission())) return { scheduled: false, reason: 'denied' };
+    if (!(await ensurePermission(options.ask ?? true))) return { scheduled: false, reason: 'denied' };
     if (Platform.OS === 'android') {
       await setNotificationChannelAsync(ANDROID_CHANNEL_ID, {
         name: 'Daily outfits',

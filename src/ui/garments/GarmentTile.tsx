@@ -12,7 +12,7 @@ import type { GarmentVisual } from './GarmentImage';
 import { garmentTileLabel, wearCountBadge } from './garmentLabel';
 
 /** What a tile needs from a garment. A whole `Garment` fits. */
-export type GarmentTileData = GarmentVisual & Pick<Garment, 'name'> & Partial<Pick<Garment, 'favorite' | 'inLaundry'>>;
+export type GarmentTileData = GarmentVisual & Pick<Garment, 'name'> & Partial<Pick<Garment, 'favorite' | 'inLaundry' | 'archived'>>;
 
 /** Props for {@link GarmentTile}. */
 export interface GarmentTileProps {
@@ -56,7 +56,7 @@ const useStyles = createThemedStyles((theme) =>
     },
     checked: { backgroundColor: theme.colors.accent, borderColor: theme.colors.accent },
     unchecked: { borderWidth: 1.5, borderColor: theme.colors.textMuted },
-    laundry: { backgroundColor: theme.colors.inverse, borderColor: theme.colors.inverse },
+    unavailable: { backgroundColor: theme.colors.inverse, borderColor: theme.colors.inverse },
     count: {
       minWidth: 24,
       height: 20,
@@ -74,8 +74,9 @@ const useStyles = createThemedStyles((theme) =>
 );
 
 /**
- * A garment in a grid: its picture, name and status badges (a heart for a favourite, a drop
- * and a washed-out picture for a piece in the laundry, a wear count), with press, long-press and
+ * A garment in a grid: its picture, name and status badges (a heart for a favourite, a
+ * washed-out picture with a drop for a piece in the laundry or a box for an archived one, a
+ * wear count), with press, long-press and
  * a selection mode. The badges are small marks in the picture's corners; the screen reader label
  * spells them out. The tile fills the width of its cell; give the
  * cell a width (for example a third of the row) and the picture stays square.
@@ -95,17 +96,20 @@ export function GarmentTile({
 }: GarmentTileProps) {
   const styles = useStyles();
   const hasCount = wearCount !== null && wearCount !== undefined;
+  // Out of rotation wins: an archived piece that is also in the laundry reads as archived.
+  const unavailable = garment.archived ? 'archived' : garment.inLaundry ? 'laundry' : null;
   const label = garmentTileLabel({
     name: garment.name,
     favorite: garment.favorite,
     inLaundry: garment.inLaundry,
+    archived: garment.archived,
     wearCount,
   });
 
   const content = (
     <>
       <View style={styles.picture}>
-        <GarmentImage garment={garment} dimmed={garment.inLaundry === true} />
+        <GarmentImage garment={garment} dimmed={unavailable !== null} />
         {selected ? <View style={styles.selectedFrame} /> : null}
         {garment.favorite ? (
           <View style={[styles.corner, styles.topLeft]}>
@@ -121,10 +125,10 @@ export function GarmentTile({
             </View>
           </View>
         ) : null}
-        {garment.inLaundry ? (
+        {unavailable !== null ? (
           <View style={[styles.corner, styles.bottomLeft]}>
-            <View style={[styles.disc, styles.laundry]}>
-              <Icon name="water" size={13} tone="onInverse" />
+            <View style={[styles.disc, styles.unavailable]}>
+              <Icon name={unavailable === 'archived' ? 'archive' : 'water'} size={13} tone="onInverse" />
             </View>
           </View>
         ) : null}

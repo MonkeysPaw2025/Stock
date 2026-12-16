@@ -33,8 +33,11 @@ describe('garmentTileLabel', () => {
 
   it('adds each badge in a fixed order', () => {
     expect(garmentTileLabel({ name: 'Navy blazer', favorite: true, inLaundry: true, wearCount: 3 })).toBe(
-      'Navy blazer, favorite, in laundry, worn 3 times',
+      'Navy blazer, favourite, in the laundry, worn 3 times',
     );
+    expect(garmentTileLabel({ name: 'Old coat', archived: true })).toBe('Old coat, archived');
+    // Archived wins over the laundry, as it does on the tile.
+    expect(garmentTileLabel({ name: 'Old coat', archived: true, inLaundry: true })).toBe('Old coat, archived');
     expect(garmentTileLabel({ name: 'White tee', wearCount: 0 })).toBe('White tee, never worn');
   });
 

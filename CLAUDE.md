@@ -22,14 +22,20 @@ cloud container, so `node_modules` is the reference. Known differences already c
 ```bash
 npm run typecheck      # tsc --noEmit
 npm run lint           # eslint .
-npm test               # vitest run (pure TS only: shared, engine, state logic, server)
+npm test               # vitest run (pure TS only: shared, engine, state, services, server, feature
+                       # logic, and the e2e harness's own lib)
 npm run build:web      # expo export -p web -> dist/   (use CI=1 EXPO_OFFLINE=1 in the container)
 npm run serve:web      # static server for dist/ on :4173
-npm run e2e            # Playwright walkthrough against the web build
+npm run e2e            # builds the web variants, runs every flow in e2e/flows in Chromium against a
+                       # stub AI server (ports 4310 and 8810, output in e2e/artifacts; see e2e/README.md)
+npm run e2e -- wardrobe --reuse    # one flow (or every flow containing the word), keeping fresh builds
+npm run e2e:shot -- --seed sample --path /wardrobe    # screenshots of one seeded screen
 npm run server         # AI server on :8787
+CI=1 EXPO_OFFLINE=1 npx expo export -p android --output-dir /tmp/stock-android   # native resolution check
 ```
 
-Run typecheck, lint and tests before calling work done.
+Run typecheck, lint and tests before calling work done, and the e2e flows of what you touched. A copy
+change usually has a flow asserting the old words: search `e2e/flows` for them.
 
 ## Layout and import rules
 
@@ -47,7 +53,8 @@ src/app/        expo-router routes only. Thin: a route file composes features.
 src/routes.ts   Every navigation target. Never hand-write a path string elsewhere.
 src/config.ts   Env-derived configuration.
 server/         Hono server. Imports `../src/shared` for contracts. Never imported by the app.
-e2e/            Playwright scripts for the web build.
+e2e/            Browser harness (`lib/`) and flows (`flows/`): one file per screen group and build
+                variant, plus `journey`, which walks across all of them and opens every route as a link.
 public/         Web page template. Its first-paint background must match the theme tokens (tested).
 ```
 
@@ -61,11 +68,16 @@ Allowed imports (anything else is a bug):
 - `ui` imports `theme`, `shared`, and `services/images` for image resolution only.
 - `features` and `app` may import anything except `server`.
 - `server` imports `src/shared` only.
+- `e2e` imports `server`, `src/shared`, and pure modules of `src/state`, `src/services` and
+  `src/engine` by file (seeds are checked with the stores' own load path). Never React Native.
 
 Use the `@/` alias for `src/` (for example `@/shared/domain`). Import `engine`, `state`, `services`,
 `theme` and `ui` through their barrels (`@/engine`, `@/ui`, ...), not by file. A feature folder may be
 imported by another feature only through its `index.ts`; shared pieces belong in `features/common`.
 Unit tests live next to the code as `*.test.ts` and may only load pure TS (no React Native imports).
+That is why a feature's pure logic file (`fooLogic.ts`) is the one exception to the barrel rule: it
+imports pure files by path (`@/features/common/format`, `@/services/apiClient`, `@/state/types`), because
+those barrels pull in React Native.
 
 ## Conventions
 
@@ -89,10 +101,28 @@ Unit tests live next to the code as `*.test.ts` and may only load pure TS (no Re
 - Pro unlocks unlimited pieces and, while `PRO_GATES_AI` is on, the features that call the server.
   Everything the on-device engine does is free. Sample (demo) pieces never count towards the limit.
 - Purchases are a stub (`BILLING_MODE`). Do not present the mock provider as real billing.
-- Developer routes (`/dev-gallery`) render only when `DEV_ROUTES_ENABLED`. The e2e build sets
-  `EXPO_PUBLIC_DEV_ROUTES=1`; a release build does not.
+- Developer routes (`/dev-gallery`, `/dev-features`) exist only when `DEV_ROUTES_ENABLED`. The e2e
+  build sets `EXPO_PUBLIC_DEV_ROUTES=1`; a release build does not.
+- A new route needs three things: its entry in `src/routes.ts`, its parser in
+  `features/common/routeParams.ts` (screens read params with `useRouteParams(name)`, never raw; the
+  paywall route's developer-only `simulate` param is the one exception), and
+  its `Stack.Screen` in `src/app/_layout.tsx`. Back is `useGoBack(name)`, which falls back to the
+  route's tab when there is no history.
+- Tab screens have a large `ScreenHeader`; pushed screens a compact one with back; a task that opens
+  over another screen (add, generator, builder, the tools, the paywall) passes `closes` for a cross.
+- What several screens do is written once in `features/common`; use it instead of a second copy:
+  `useAddPiece` (the free limit), `useSampleWardrobe`, `useOutfitActions` and `OutfitActionBar` (wear,
+  plan, save, with their toasts and undo), `useAiGate` + `useApiCall` with `AiNotice`,
+  `AiSuggestionsPanel` and `ServerFailureNotice` (every AI state), `usePhotoUpload` + `PhotoSlot`,
+  `GarmentForm`, `pressOpacity` and friends for hand-made pressables.
+- The API client removes the weather's place name from every request. The consent wording
+  (`features/common/consentCopy.ts`) is shown by the consent sheet and by settings: keep it true.
 - No new dependencies without a strong reason. If one is needed, install it with the offline command
   above and say so.
-- User-facing copy: short, plain, sentence case. No exclamation marks.
+- User-facing copy: short, plain, sentence case, British spelling. No exclamation marks. The same
+  thing has the same name everywhere: "piece", "Wear today" / "Worn today", "Plan", "Save outfit",
+  "Get outfit ideas" (the generator), "Build by hand" (the builder), "Try the sample wardrobe",
+  "See Pro", "Try again", "AI stylist" for a server answer and "on this device" for the engine's.
+  A toast that is a fragment has no full stop ("Outfit saved"); a full sentence has one.
 - Product name and identity are original. Do not copy another product's name, logo, copy or visual
   identity.

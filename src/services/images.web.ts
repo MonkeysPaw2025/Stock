@@ -9,7 +9,7 @@
  */
 import { useEffect, useState } from 'react';
 
-import { makeIdbImageRef, parseImageRef, toImageMediaType } from './imageRefs';
+import { IMAGE_DATABASE, makeIdbImageRef, parseImageRef, toImageMediaType } from './imageRefs';
 import { cropToBox, pickFromLibrary, prepareUploadWith, renderForStorage, takePhoto } from './imagePipeline';
 import { ImageError } from './images.types';
 import type { ImageService, ImageSource, PreparedUpload, PrepareUploadOptions } from './images.types';
@@ -27,9 +27,7 @@ export type {
   PrepareUploadOptions,
 } from './images.types';
 
-const DATABASE_NAME = 'stock-images';
-const DATABASE_VERSION = 1;
-const STORE_NAME = 'images';
+const { name: DATABASE_NAME, version: DATABASE_VERSION, store: STORE_NAME } = IMAGE_DATABASE;
 /** Object URLs kept alive with no component using them, before the oldest are revoked. */
 const MAX_IDLE_URLS = 120;
 

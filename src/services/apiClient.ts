@@ -294,6 +294,32 @@ export function decodeStylistChatFrame(frame: SseFrame): ChatFrameResult {
 }
 
 // ---------------------------------------------------------------------------------------------
+// What never leaves the device
+// ---------------------------------------------------------------------------------------------
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const forecastOnly = (weather: unknown): unknown =>
+  isRecord(weather) && 'locationName' in weather ? { ...weather, locationName: null } : weather;
+
+/**
+ * A request with the name of the weather's place removed, wherever a request carries weather
+ * (`weather`, or `context.weather`). The server needs the forecast, never where the user is. Every
+ * request passes through here, so the promise does not depend on each caller remembering it.
+ */
+export function withoutPlaceName<TRequest>(request: TRequest): TRequest {
+  if (!isRecord(request)) return request;
+  let next: Record<string, unknown> = request;
+  if ('weather' in next) next = { ...next, weather: forecastOnly(next.weather) };
+  const context = next.context;
+  if (isRecord(context) && 'weather' in context) {
+    next = { ...next, context: { ...context, weather: forecastOnly(context.weather) } };
+  }
+  return next as TRequest;
+}
+
+// ---------------------------------------------------------------------------------------------
 // Client
 // ---------------------------------------------------------------------------------------------
 
@@ -339,7 +365,7 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
     const parsed = schema.safeParse(request);
     if (!parsed.success)
       throw new ApiError('bad_request', { detail: parsed.error.message.slice(0, 300), cause: parsed.error });
-    return parsed.data;
+    return withoutPlaceName(parsed.data);
   };
 
   const readJson = async <TResponse>(

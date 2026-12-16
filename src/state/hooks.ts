@@ -18,6 +18,7 @@ import {
   pickGarments,
   selectActiveGarments,
   selectGarmentIndex,
+  selectLimitedGarmentCount,
   selectOutfitIndex,
   selectWearCounts,
   selectWearLogsByDay,
@@ -84,9 +85,14 @@ export function useWearCount(id: string): number {
   return useWardrobeStore((state) => selectWearCounts(state.wearLogs).get(id) ?? 0);
 }
 
-/** Where the wardrobe stands against the free-tier limit. `limit` is `null` for Pro users. */
+/**
+ * Where the wardrobe stands against the free-tier limit. `limit` is `null` for Pro users.
+ *
+ * Sample pieces (`source: 'demo'`) do not count: `used` is the number of garments the user added
+ * themselves, archived ones included, so loading the sample wardrobe never uses up the allowance.
+ */
 export function useItemLimit(): ItemLimit {
-  const used = useWardrobeStore((state) => state.garments.length);
+  const used = useWardrobeStore((state) => selectLimitedGarmentCount(state.garments));
   const isPro = useProfileStore((state) => state.isPro);
   return useMemo(() => computeItemLimit(used, isPro), [used, isPro]);
 }

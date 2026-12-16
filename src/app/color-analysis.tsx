@@ -1,10 +1,9 @@
-import { Text, View } from 'react-native';
+import { ColorAnalysisScreen } from '@/features/color';
+import { useRouteParams } from '@/features/common';
 
-// Placeholder. Replaced by the real screen.
-export default function ColorAnalysisScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Colour analysis</Text>
-    </View>
-  );
+/** Colour analysis. `?mode=quiz` or `?mode=photo` opens that path directly. */
+export default function ColorAnalysisRoute() {
+  const { mode } = useRouteParams('colorAnalysis');
+  // A different mode is a different visit: start it afresh rather than carry the last one's state.
+  return <ColorAnalysisScreen key={mode ?? 'home'} initialMode={mode} />;
 }

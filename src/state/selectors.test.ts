@@ -5,10 +5,12 @@ import type { Garment, WearLog } from '@/shared/domain';
 
 import {
   computeItemLimit,
+  countsTowardItemLimit,
   pickGarments,
   selectActiveGarments,
   selectGarmentIndex,
   selectLastWornDays,
+  selectLimitedGarmentCount,
   selectWearCounts,
   selectWearLogsByDay,
 } from './selectors';
@@ -53,7 +55,7 @@ describe('computeItemLimit', () => {
     expect(computeItemLimit(10, false, 10)).toEqual({ limit: 10, used: 10, remaining: 0, canAdd: false });
   });
 
-  it('never reports a negative remainder when the wardrobe is already over (a demo load, a lapsed Pro)', () => {
+  it('never reports a negative remainder when the wardrobe is already over (a restored backup, a lapsed Pro)', () => {
     expect(computeItemLimit(32, false, 10)).toEqual({ limit: 10, used: 32, remaining: 0, canAdd: false });
   });
 
@@ -80,6 +82,54 @@ describe('computeItemLimit', () => {
   it('tolerates odd counts', () => {
     expect(computeItemLimit(-3, false, 10)).toMatchObject({ used: 0, remaining: 10 });
     expect(computeItemLimit(2.9, false, 10.7)).toEqual({ limit: 10, used: 2, remaining: 8, canAdd: true });
+  });
+});
+
+describe('what counts towards the free limit', () => {
+  const sample = (id: string): Garment => ({ ...garment(id), source: 'demo' });
+  const photographed = (id: string): Garment => ({ ...garment(id), source: 'photo' });
+
+  it('leaves sample pieces out and counts everything the user added', () => {
+    expect(countsTowardItemLimit({ source: 'demo' })).toBe(false);
+    expect(countsTowardItemLimit({ source: 'manual' })).toBe(true);
+    expect(countsTowardItemLimit({ source: 'photo' })).toBe(true);
+
+    const garments = [sample('s1'), garment('a'), sample('s2'), photographed('b'), sample('s3')];
+    expect(selectLimitedGarmentCount(garments)).toBe(2);
+    expect(selectLimitedGarmentCount([])).toBe(0);
+  });
+
+  it('still counts archived and in-laundry pieces', () => {
+    const garments = [garment('a', true), { ...garment('b'), inLaundry: true }, sample('s1')];
+    expect(selectLimitedGarmentCount(garments)).toBe(2);
+  });
+
+  it('keeps the whole free allowance after the sample wardrobe is loaded', () => {
+    const samples = DEMO_GARMENTS.map((_, index) => sample(`s${index}`));
+    expect(samples.length).toBeGreaterThan(10);
+    expect(computeItemLimit(selectLimitedGarmentCount(samples), false, 10)).toEqual({
+      limit: 10,
+      used: 0,
+      remaining: 10,
+      canAdd: true,
+    });
+
+    const withOwn = [...samples, ...Array.from({ length: 10 }, (_, index) => garment(`own${index}`))];
+    expect(computeItemLimit(selectLimitedGarmentCount(withOwn), false, 10)).toEqual({
+      limit: 10,
+      used: 10,
+      remaining: 0,
+      canAdd: false,
+    });
+  });
+
+  it('is memoised on the garments array', () => {
+    const garments = [garment('a'), sample('s1')];
+    expect(selectLimitedGarmentCount(garments)).toBe(1);
+    garments.push(garment('late'));
+    // Same array object: the cached count is returned, as for every other selector here.
+    expect(selectLimitedGarmentCount(garments)).toBe(1);
+    expect(selectLimitedGarmentCount([...garments])).toBe(2);
   });
 });
 

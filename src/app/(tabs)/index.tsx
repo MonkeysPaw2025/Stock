@@ -1,10 +1,5 @@
-import { Text, View } from 'react-native';
+import { TodayScreen } from '@/features/today';
 
-// Placeholder. Replaced by the real screen.
-export default function TodayScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Today</Text>
-    </View>
-  );
+export default function TodayRoute() {
+  return <TodayScreen />;
 }

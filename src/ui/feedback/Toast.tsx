@@ -77,6 +77,7 @@ const useStyles = createThemedStyles((theme) =>
       borderRadius: theme.radius.lg,
       backgroundColor: theme.colors.inverse,
     },
+    body: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md },
     message: { flex: 1, minWidth: 0, paddingVertical: theme.spacing.xs },
     button: {
       minHeight: HIT_TARGET,
@@ -145,10 +146,21 @@ function ToastHost({ toast, onDismiss }: ToastHostProps) {
           ]}
           testID={shown.testID ?? 'toast'}
         >
-          <Icon name={ICONS[tone]} size={20} tone="onInverse" />
-          <Text variant="label" tone="onInverse" style={styles.message}>
-            {shown.message}
-          </Text>
+          {/* A toast sits over the top of the screen, back button included: a tap anywhere on its
+              message puts it away, so it is never in the way for longer than the user wants. The
+              close button is the control screen readers and keyboards get. */}
+          <Pressable
+            accessible={false}
+            focusable={false}
+            onPress={onDismiss}
+            style={styles.body}
+            testID="toast-body"
+          >
+            <Icon name={ICONS[tone]} size={20} tone="onInverse" />
+            <Text variant="label" tone="onInverse" style={styles.message}>
+              {shown.message}
+            </Text>
+          </Pressable>
           {shown.action ? (
             <Pressable
               accessibilityRole="button"
@@ -194,7 +206,8 @@ export interface ToastProviderProps {
 /**
  * Hosts the app's toasts. Mount it once, inside the theme and safe-area providers and around
  * the navigator. Toasts appear at the top of the screen, clear of tab bars, sticky footers and
- * the keyboard, one at a time: a new toast replaces the current one.
+ * the keyboard, one at a time: a new toast replaces the current one. A toast covers the screen's
+ * header while it is up; a tap on it (or its close button) puts it away at once.
  *
  * A toast is drawn in the root view, so it sits underneath an open `Sheet` or `ConfirmDialog`
  * (those are native modals). Close the modal first, then show the toast.

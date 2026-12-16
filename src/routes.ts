@@ -38,8 +38,16 @@ export const routes = {
   /** Generator. `mustInclude` is a garment id for "style this piece". */
   outfitGenerate: (params: { occasion?: Occasion; mustInclude?: string; date?: DayKey } = {}): Href =>
     withQuery('/outfit/generate', params),
-  /** Manual builder. Pass `id` to edit an existing outfit, `date` to plan the result on a day. */
-  outfitBuilder: (params: { id?: string; date?: DayKey } = {}): Href => withQuery('/outfit/builder', params),
+  /**
+   * Manual builder. Pass `id` to edit an existing outfit, `date` to plan the result on a day, or
+   * `items` (garment ids) to start a new outfit from those pieces.
+   */
+  outfitBuilder: (params: { id?: string; date?: DayKey; items?: readonly string[] } = {}): Href =>
+    withQuery('/outfit/builder', {
+      id: params.id,
+      date: params.date,
+      items: params.items && params.items.length > 0 ? params.items.join(',') : undefined,
+    }),
   outfit: (id: string): Href => `/outfit/${encodeURIComponent(id)}` as Href,
 
   // Tools

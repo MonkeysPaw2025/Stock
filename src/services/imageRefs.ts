@@ -15,6 +15,13 @@ import type { ImageMediaType } from '@/shared/api';
 export const FILE_REF_PREFIX = 'stock-file:';
 export const IDB_REF_PREFIX = 'stock-idb:';
 
+/**
+ * Where the web image store keeps its blobs: one IndexedDB object store, keyed by the part of a
+ * `stock-idb:` ref after the prefix. Named here, in the pure module, so the end-to-end harness
+ * can seed photos into the same place without importing the browser-only service.
+ */
+export const IMAGE_DATABASE = { name: 'stock-images', version: 1, store: 'images' } as const;
+
 /** File extensions the native store writes. */
 export type ImageExtension = 'jpg' | 'png' | 'webp';
 

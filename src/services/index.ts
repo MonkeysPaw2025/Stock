@@ -50,8 +50,8 @@ export {
   WeatherError,
 } from './weather';
 export type { Place, WeatherBundle, WeatherErrorCode, WeatherRequestOptions } from './weather';
-export { getDeviceCoordinates } from './location';
-export type { DeviceCoordinatesResult } from './location';
+export { getDeviceCoordinates, readLocationPermission } from './location';
+export type { DeviceCoordinatesResult, LocationPermission } from './location';
 
 // API
 export { api, ApiError, HEALTH_TIMEOUT_MS, isApiError } from './api';
@@ -59,7 +59,7 @@ export type { ApiCallOptions, ApiClient, ApiClientErrorCode, StylistChatOptions 
 
 // Notifications
 export { syncDailyReminder } from './notifications';
-export type { DailyReminderSetting, ReminderSyncResult } from './notifications';
+export type { DailyReminderSetting, ReminderSyncOptions, ReminderSyncResult } from './notifications';
 
 // Purchases
 export { getPurchaseProvider, isPurchaseError, PurchaseError } from './purchases';

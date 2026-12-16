@@ -1,10 +1,8 @@
-import { Text, View } from 'react-native';
+import { useRouteParams } from '@/features/common';
+import { OutfitDetailScreen } from '@/features/outfits';
 
-// Placeholder. Replaced by the real screen.
-export default function OutfitDetailScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Outfit</Text>
-    </View>
-  );
+export default function OutfitDetailRoute() {
+  const { id } = useRouteParams('outfit');
+  // A different outfit is a different page: nothing typed for one may leak into another.
+  return <OutfitDetailScreen key={id ?? 'none'} id={id} />;
 }

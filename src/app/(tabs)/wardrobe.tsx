@@ -1,10 +1,8 @@
-import { Text, View } from 'react-native';
+import { useRouteParams } from '@/features/common';
+import { WardrobeScreen } from '@/features/wardrobe';
 
-// Placeholder. Replaced by the real screen.
-export default function WardrobeScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Wardrobe</Text>
-    </View>
-  );
+/** The wardrobe tab. `?tab=outfits` opens the saved outfits; anything else opens the pieces. */
+export default function WardrobeRoute() {
+  const { tab } = useRouteParams('wardrobe');
+  return <WardrobeScreen tab={tab ?? 'pieces'} />;
 }

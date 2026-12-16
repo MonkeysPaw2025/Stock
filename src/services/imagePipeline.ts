@@ -73,6 +73,13 @@ async function libraryFailure(cause: unknown): Promise<ImageError> {
   return new ImageError('unavailable', 'The photo library could not be opened.', { cause });
 }
 
+/** Frees a picked photo that will not be used. Only the web hands out URLs that need it. */
+function releaseUnused(uri: string): void {
+  if (uri.startsWith('blob:') && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+    URL.revokeObjectURL(uri);
+  }
+}
+
 /**
  * Opens the system photo picker.
  *
@@ -101,7 +108,12 @@ export async function pickFromLibrary(options: PickFromLibraryOptions = {}): Pro
     throw await libraryFailure(cause);
   }
   if (result.canceled) return [];
-  // The web picker ignores `selectionLimit`, so enforce it here as well.
+  // The web picker ignores `selectionLimit`, so enforce it here as well, and say when it cut.
+  const leftOut = result.assets.slice(limit);
+  if (leftOut.length > 0) {
+    for (const asset of leftOut) releaseUnused(asset.uri);
+    options.onLeftOut?.(leftOut.length);
+  }
   return result.assets.slice(0, limit).map(toPicked);
 }
 

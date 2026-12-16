@@ -1,10 +1,9 @@
-import { Text, View } from 'react-native';
+import { useRouteParams } from '@/features/common';
+import { SettingsScreen } from '@/features/settings';
 
-// Placeholder. Replaced by the real screen.
-export default function SettingsScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Settings</Text>
-    </View>
-  );
+/** Settings. `?section=weather|reminder|ai|data` opens with that section at the top. */
+export default function SettingsRoute() {
+  const { section } = useRouteParams('settings');
+  // A link to another section is a new visit: start it at that section.
+  return <SettingsScreen key={section ?? 'top'} initialSection={section} />;
 }

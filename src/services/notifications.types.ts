@@ -19,5 +19,18 @@ export interface ReminderSyncResult {
   reason?: 'denied' | 'unsupported';
 }
 
+/** Options for `syncDailyReminder`. */
+export interface ReminderSyncOptions {
+  /**
+   * Whether the system may be asked for notification permission. Defaults to `true`, for when
+   * the user has just turned the reminder on. Pass `false` when syncing in the background (at
+   * launch): a missing permission is then reported as `denied` without a prompt.
+   */
+  ask?: boolean;
+}
+
 /** Signature of `syncDailyReminder` on every platform. */
-export type SyncDailyReminder = (reminder: DailyReminderSetting) => Promise<ReminderSyncResult>;
+export type SyncDailyReminder = (
+  reminder: DailyReminderSetting,
+  options?: ReminderSyncOptions,
+) => Promise<ReminderSyncResult>;
