@@ -7,6 +7,7 @@ import { CATEGORIES, SEASONS } from '@/shared/taxonomy';
 import type { Category, Season } from '@/shared/taxonomy';
 
 // The file, not the barrel: the barrel also exports components, and this module stays free of React Native.
+import { formatPieceCount } from '@/features/common/format';
 import { filterGarments } from '@/features/common/garmentFilter';
 
 import { COLOR_FAMILIES, garmentColorFamilies } from './colorFamily';
@@ -206,11 +207,9 @@ export function selectPieces(
   };
 }
 
-const plural = (count: number, noun: string): string => `${count} ${count === 1 ? noun : `${noun}s`}`;
-
 /** The count line above the grid: `"32 pieces"`, or `"5 of 32 pieces"` when something narrows it. */
 export function pieceCountLabel(shown: number, total: number): string {
-  return shown === total ? plural(total, 'piece') : `${shown} of ${plural(total, 'piece')}`;
+  return shown === total ? formatPieceCount(total) : `${shown} of ${formatPieceCount(total)}`;
 }
 
 /** The season filter's options in calendar order. */

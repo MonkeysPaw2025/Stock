@@ -13,6 +13,7 @@ import {
   FeatureLead,
   occasionLabel,
   OccasionPicker,
+  occasionsLedBy,
   OutfitActionBar,
   OutfitChooserSheet,
   PhotoSlot,
@@ -31,7 +32,6 @@ import {
 import { routes } from '@/routes';
 import { api } from '@/services';
 import type { DayKey, Outfit } from '@/shared/domain';
-import { OCCASIONS } from '@/shared/taxonomy';
 import type { Occasion } from '@/shared/taxonomy';
 import { pickGarments, selectGarmentIndex, useProfileStore, useWardrobeStore } from '@/state';
 import { createThemedStyles } from '@/theme';
@@ -85,11 +85,6 @@ const useStyles = createThemedStyles((theme) =>
   }),
 );
 
-const leadWith = (occasion: Occasion): readonly Occasion[] => [
-  occasion,
-  ...OCCASIONS.filter((entry) => entry !== occasion),
-];
-
 /**
  * Two outfits, one winner, and the reason.
  *
@@ -127,7 +122,7 @@ export function BattleScreen() {
   const dayOccasion = useDefaultOccasion(date);
   const [pickedOccasion, setPickedOccasion] = useState<Occasion | null>(null);
   const occasion = pickedOccasion ?? dayOccasion;
-  const [occasionOrder] = useState(() => leadWith(occasion));
+  const [occasionOrder] = useState(() => occasionsLedBy(occasion));
   const context = useOutfitContext(date, occasion);
 
   // An outfit deleted while the screen is open simply leaves its corner.
@@ -151,7 +146,7 @@ export function BattleScreen() {
   const todayOccasion = useDefaultOccasion(today);
   const [pickedPhotoOccasion, setPickedPhotoOccasion] = useState<Occasion | null>(null);
   const photoOccasion = pickedPhotoOccasion ?? todayOccasion;
-  const [photoOccasionOrder] = useState(() => leadWith(photoOccasion));
+  const [photoOccasionOrder] = useState(() => occasionsLedBy(photoOccasion));
   const photoContext = useOutfitContext(today, photoOccasion);
   const battle = useApiCall(api.outfitBattle);
   const photoResult = battle.status === 'done' ? battle.data : null;

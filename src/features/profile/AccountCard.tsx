@@ -153,7 +153,7 @@ export function AccountCard({ name, tagline, onEditName }: AccountCardProps) {
           </View>
           <View style={styles.start}>
             <Button
-              label="See what Pro adds"
+              label="See Pro"
               variant={full ? 'primary' : 'secondary'}
               size="sm"
               onPress={() => openPaywall(full ? 'item_limit' : 'general')}

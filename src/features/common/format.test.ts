@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  asSentence,
   availabilityNote,
   categoryLabel,
   colorListLabel,
@@ -19,6 +20,7 @@ import {
   itemLimitLabel,
   lowerFirst,
   occasionLabel,
+  occasionsLedBy,
   outfitSourceLabel,
   pluralize,
   seasonsLabel,
@@ -27,6 +29,7 @@ import {
   warmthLabel,
   wearSummary,
 } from './format';
+import { OCCASIONS } from '@/shared/taxonomy';
 
 describe('counts', () => {
   it('pluralises and groups digits', () => {
@@ -85,6 +88,20 @@ describe('lists and labels', () => {
     expect(lowerFirst('T-shirt')).toBe('T-shirt');
     expect(lowerFirst('AI stylist')).toBe('AI stylist');
     expect(lowerFirst('')).toBe('');
+  });
+
+  it('ends a sentence with one full stop and no more', () => {
+    expect(asSentence('Add at least one bottom or a one-piece')).toBe(
+      'Add at least one bottom or a one-piece.',
+    );
+    expect(asSentence('Every top is in the laundry.')).toBe('Every top is in the laundry.');
+    expect(asSentence('  ')).toBe('');
+  });
+
+  it('puts the current occasion first and keeps every other one once', () => {
+    const order = occasionsLedBy('date');
+    expect(order[0]).toBe('date');
+    expect([...order].sort()).toEqual([...OCCASIONS].sort());
   });
 
   it('labels domain values', () => {

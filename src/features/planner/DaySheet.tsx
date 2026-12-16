@@ -211,15 +211,15 @@ export function DaySheet({
       />
       <Divider inset="lg" />
       <ListRow
-        title="Get ideas for this day"
-        subtitle="Picked for its forecast and occasion"
+        title="Get outfit ideas"
+        subtitle="Picked for this day's forecast and occasion"
         icon="sparkles-outline"
         onPress={() => onGenerate(context.occasion)}
         testID="planner-sheet-generate"
       />
       <Divider inset="lg" />
       <ListRow
-        title="Build one"
+        title="Build by hand"
         subtitle="Piece by piece, with a live score"
         icon="hand-left-outline"
         onPress={onBuild}

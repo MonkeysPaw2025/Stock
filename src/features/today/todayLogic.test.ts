@@ -12,7 +12,6 @@ import type { Outfit, PlanEntry } from '@/shared/domain';
 import { OCCASIONS } from '@/shared/taxonomy';
 
 import {
-  asSentence,
   emptyWardrobeHelp,
   greetingFor,
   greetingName,
@@ -216,15 +215,5 @@ describe('emptyWardrobeHelp', () => {
 
   it('counts a wardrobe of archived pieces as empty', () => {
     expect(emptyWardrobeHelp([{ ...tee, archived: true }]).isEmpty).toBe(true);
-  });
-});
-
-describe('asSentence', () => {
-  it('adds one full stop and no more', () => {
-    expect(asSentence('Add at least one bottom or a one-piece')).toBe(
-      'Add at least one bottom or a one-piece.',
-    );
-    expect(asSentence('Every top is in the laundry.')).toBe('Every top is in the laundry.');
-    expect(asSentence('  ')).toBe('');
   });
 });

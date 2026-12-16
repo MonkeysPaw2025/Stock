@@ -16,6 +16,7 @@ import {
   GarmentPickerSheet,
   occasionLabel,
   OccasionPicker,
+  occasionsLedBy,
   OutfitActionBar,
   OutfitChooserSheet,
   PhotoSlot,
@@ -35,7 +36,6 @@ import {
 } from '@/features/common';
 import { api } from '@/services';
 import type { DayKey } from '@/shared/domain';
-import { OCCASIONS } from '@/shared/taxonomy';
 import type { Occasion } from '@/shared/taxonomy';
 import { pickGarments, selectGarmentIndex, useProfileStore, useWardrobeStore } from '@/state';
 import { createThemedStyles } from '@/theme';
@@ -82,12 +82,6 @@ const useStyles = createThemedStyles((theme) =>
   }),
 );
 
-/** The occasion that was current when the screen opened leads the chips, so it is in view. */
-const leadWith = (occasion: Occasion): readonly Occasion[] => [
-  occasion,
-  ...OCCASIONS.filter((entry) => entry !== occasion),
-];
-
 /**
  * "Is this outfit good?", two ways.
  *
@@ -126,7 +120,7 @@ export function CheckScreen() {
   // Until the user picks one, the occasion is the saved outfit's own, then the day's.
   const [pickedOccasion, setPickedOccasion] = useState<Occasion | null>(linked?.occasion ?? null);
   const occasion = pickedOccasion ?? dayOccasion;
-  const [occasionOrder] = useState(() => leadWith(occasion));
+  const [occasionOrder] = useState(() => occasionsLedBy(occasion));
   const context = useOutfitContext(date, occasion);
   const [sheet, setSheet] = useState<'outfits' | 'pieces' | null>(null);
 
@@ -145,7 +139,7 @@ export function CheckScreen() {
   const todayOccasion = useDefaultOccasion(today);
   const [pickedPhotoOccasion, setPickedPhotoOccasion] = useState<Occasion | null>(null);
   const photoOccasion = pickedPhotoOccasion ?? todayOccasion;
-  const [photoOccasionOrder] = useState(() => leadWith(photoOccasion));
+  const [photoOccasionOrder] = useState(() => occasionsLedBy(photoOccasion));
   const photoContext = useOutfitContext(today, photoOccasion);
   const check = useApiCall(api.outfitCheck);
   const photoResult = check.status === 'done' ? check.data : null;

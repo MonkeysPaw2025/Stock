@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
 
-import { analyzeColorQuiz, dayKey, formatDaysAgo, paletteFor } from '@/engine';
+import { analyzeColorQuiz, paletteFor } from '@/engine';
 import {
   AiConsentSheet,
   AiNotice,
@@ -42,6 +42,7 @@ import {
 import type { IconName } from '@/ui';
 
 import {
+  analyzedAgo,
   answerCurrent,
   currentAnswer,
   currentQuestion,
@@ -124,17 +125,6 @@ const useStyles = createThemedStyles((theme) =>
     remove: { alignItems: 'center' },
   }),
 );
-
-/** When a stored analysis was done, as "3 days ago". `null` when its timestamp cannot be read. */
-function analyzedAgo(colorProfile: ColorProfile, today: string): string | null {
-  const when = new Date(colorProfile.analyzedAt);
-  if (Number.isNaN(when.getTime())) return null;
-  try {
-    return formatDaysAgo(dayKey(when), today);
-  } catch {
-    return null;
-  }
-}
 
 function Way({
   icon,

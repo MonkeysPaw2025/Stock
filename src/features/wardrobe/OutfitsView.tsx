@@ -28,6 +28,12 @@ import {
 } from './outfitFilters';
 import type { OutfitFilters } from './outfitFilters';
 
+/** The width from which "Get outfit ideas" and "Build by hand" fit side by side with their icons. */
+const MAKER_ICONS_FROM_WIDTH = 420;
+
+/** Narrower than this, the two buttons go one above the other so neither label wraps. */
+const MAKERS_SIDE_BY_SIDE_FROM_WIDTH = 320;
+
 /** Props for {@link OutfitsView}. */
 export interface OutfitsViewProps {
   filters: OutfitFilters;
@@ -50,6 +56,7 @@ const useStyles = createThemedStyles((theme) =>
     centered: { justifyContent: 'center' },
     header: { gap: theme.spacing.md },
     makers: { flexDirection: 'row', gap: theme.spacing.sm },
+    makersStacked: { gap: theme.spacing.sm },
     maker: { flex: 1 },
     chips: { flexGrow: 0, marginHorizontal: -theme.spacing.lg },
     chipsContent: {
@@ -82,6 +89,10 @@ export function OutfitsView({ filters: requested, onFiltersChange }: OutfitsView
   const { width: windowWidth } = useWindowDimensions();
   // A phone swipes one row of chips; a wide window shows them all.
   const wide = windowWidth > MAX_CONTENT_WIDTH;
+  // Side by side on a phone, the two labels only fit on one line without their icons.
+  const makerIcons = grid.width >= MAKER_ICONS_FROM_WIDTH;
+  // And on the narrowest phones not even then: one above the other.
+  const makersStacked = grid.width < MAKERS_SIDE_BY_SIDE_FROM_WIDTH;
 
   const outfits = useWardrobeStore((state) => state.outfits);
   const garments = useWardrobeStore((state) => state.garments);
@@ -212,22 +223,23 @@ export function OutfitsView({ filters: requested, onFiltersChange }: OutfitsView
 
   const header = (
     <View style={styles.header} onLayout={grid.onLayout}>
-      <View style={styles.makers}>
+      <View style={makersStacked ? styles.makersStacked : styles.makers}>
         <Button
-          label="Get ideas"
-          icon="sparkles-outline"
-          accessibilityLabel="Get outfit ideas"
+          label="Get outfit ideas"
+          icon={makerIcons ? 'sparkles-outline' : undefined}
           onPress={generate}
-          style={styles.maker}
+          fullWidth={makersStacked}
+          style={makersStacked ? undefined : styles.maker}
           testID="wardrobe-outfit-generate"
         />
         <Button
           label="Build by hand"
-          icon="hand-left-outline"
+          icon={makerIcons ? 'hand-left-outline' : undefined}
           variant="secondary"
           accessibilityLabel="Build an outfit by hand"
           onPress={build}
-          style={styles.maker}
+          fullWidth={makersStacked}
+          style={makersStacked ? undefined : styles.maker}
           testID="wardrobe-outfit-build"
         />
       </View>

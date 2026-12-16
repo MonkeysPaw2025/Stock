@@ -1,13 +1,13 @@
 import { useRouter } from 'expo-router';
 
 import type { WardrobeDiagnosis } from '@/engine';
-import { useAddPiece, useSampleWardrobe } from '@/features/common';
+import { asSentence, useAddPiece, useSampleWardrobe } from '@/features/common';
 import { routes } from '@/routes';
 import type { Garment } from '@/shared/domain';
 import { Card, EmptyState } from '@/ui';
 import type { EmptyStateAction } from '@/ui';
 
-import { asSentence, emptyWardrobeHelp } from './todayLogic';
+import { emptyWardrobeHelp } from './todayLogic';
 
 /** Props for {@link MissingPieces}. */
 export interface MissingPiecesProps {

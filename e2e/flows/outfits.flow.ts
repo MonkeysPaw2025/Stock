@@ -724,6 +724,22 @@ export default defineFlow({
           'nothing was written',
         );
       });
+
+      await t.step("the browser's own back asks the same question", async () => {
+        await page.getByTestId('wardrobe-outfit-build').click();
+        await expectPath(page, '/outfit/builder');
+        await pickInBuilder(page, 'shoes', ['g-brown-penny-loafers'], false);
+        await page.goBack();
+        await expectText(dialog, 'Discard this outfit?');
+        await page.getByTestId('confirm-dialog-cancel').click();
+        await expectHidden(dialog);
+        await expectPath(page, '/outfit/builder');
+        await expectText(page.getByTestId('builder-row-shoes-caption'), 'Brown penny loafers');
+        await page.goBack();
+        await page.getByTestId('confirm-dialog-confirm').click();
+        await expectPath(page, '/wardrobe');
+        await expectVisible(page.getByTestId('wardrobe-screen'));
+      });
     }),
 
     check(
@@ -778,6 +794,26 @@ export default defineFlow({
             assert.equal(wardrobe.outfits[4]?.source, 'manual');
           },
         );
+
+        await t.step('an outfit saved for any occasion stays that way when it is renamed', async () => {
+          const app = await openAt(t, 'sample', '/outfit/builder?id=o-any-day', {
+            outfits: [
+              {
+                name: 'Any day',
+                pieces: ['White crew tee', 'Dark indigo jeans', 'White leather sneakers'],
+                occasion: null,
+              },
+            ],
+          });
+          const { page } = app;
+          await expectValue(page.getByTestId('builder-name'), 'Any day');
+          await page.getByTestId('builder-name').fill('Any day at all');
+          await page.getByTestId('builder-save').click();
+          const wardrobe = await waitForWardrobe(app, (state) =>
+            state.outfits.some((outfit) => outfit.name === 'Any day at all'),
+          );
+          assert.equal(wardrobe.outfits[0]?.occasion, null, 'no occasion was written for it');
+        });
       },
     ),
 

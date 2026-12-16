@@ -23,7 +23,7 @@ export interface WardrobeStepProps {
 /** The label of the button that ends onboarding, for each way to start. */
 export const FINISH_LABELS: Record<WardrobeStart, string> = {
   add: 'Add my first piece',
-  sample: 'Load samples and open Stock',
+  sample: 'Try the sample wardrobe',
   later: 'Open Stock',
 };
 

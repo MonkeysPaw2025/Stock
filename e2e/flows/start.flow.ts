@@ -315,7 +315,7 @@ export default defineFlow({
       const app = await t.open();
       await walkTo(app, 'wardrobe');
       await app.page.getByTestId('onboarding-start-sample').click();
-      await expectText(app.page.getByTestId('onboarding-finish'), 'Load samples');
+      await expectText(app.page.getByTestId('onboarding-finish'), 'Try the sample wardrobe');
       await app.page.getByTestId('onboarding-finish').click();
       await expectPath(app.page, '/');
       await expectVisible(app.page.getByTestId('today-pick-0'));

@@ -10,6 +10,7 @@ import {
   FORMALITY_LABELS,
   MATERIAL_LABELS,
   OCCASION_INFO,
+  OCCASIONS,
   SEASON_LABELS,
   SEASONS,
   SUBCATEGORY_INFO,
@@ -106,6 +107,21 @@ export function availabilityNote(
   if (laundry.length > 0) parts.push(`In the laundry: ${listed(laundry)}.`);
   if (archived.length > 0) parts.push(`Archived: ${listed(archived)}.`);
   return parts.length > 0 ? parts.join(' ') : null;
+}
+
+/** Text as a full sentence: trimmed, ending with a full stop exactly once. Empty stays empty. */
+export function asSentence(text: string): string {
+  const trimmed = text.trim();
+  if (trimmed.length === 0) return '';
+  return /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`;
+}
+
+/**
+ * Every occasion with `occasion` first, for a row of chips that should open with the one that
+ * is current in view.
+ */
+export function occasionsLedBy(occasion: Occasion): readonly Occasion[] {
+  return [occasion, ...OCCASIONS.filter((entry) => entry !== occasion)];
 }
 
 /** Lower-cases the first letter, for a label used mid-sentence. Leaves acronyms like "T-shirt" alone. */

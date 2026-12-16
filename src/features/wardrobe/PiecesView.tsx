@@ -16,6 +16,7 @@ import {
 } from '@/features/common';
 import type { PressState } from '@/features/common';
 import { routes } from '@/routes';
+import { DEMO_GARMENTS } from '@/shared/demo';
 import type { Garment } from '@/shared/domain';
 import type { Category } from '@/shared/taxonomy';
 import { selectWearCounts, useWardrobeStore } from '@/state';
@@ -166,6 +167,7 @@ const useStyles = createThemedStyles((theme) =>
     footer: { gap: theme.spacing.lg, paddingTop: theme.spacing.sm },
     footnote: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, minHeight: HIT_TARGET },
     footnoteText: { flex: 1, minWidth: 0 },
+    offer: { alignItems: 'flex-start', gap: theme.spacing.sm },
     nextStep: { gap: theme.spacing.md },
     nextStepText: { gap: theme.spacing.xxs },
   }),
@@ -506,15 +508,14 @@ export function PiecesView({ filters, onFiltersChange, selection, onSelectionCha
           </View>
         ) : null}
         {sample.count === 0 && small && diagnosis.canGenerate ? (
-          <View style={styles.footnote} testID="wardrobe-sample-offer">
-            <Text variant="caption" tone="muted" style={styles.footnoteText}>
-              Curious how a full wardrobe works? Add 32 sample pieces. They never count towards the free plan.
+          <View style={styles.offer} testID="wardrobe-sample-offer">
+            <Text variant="caption" tone="muted">
+              {`Curious how a full wardrobe works? The sample wardrobe adds ${DEMO_GARMENTS.length} pieces. They never count towards the free plan.`}
             </Text>
             <Button
-              label="Add samples"
-              variant="ghost"
+              label="Try the sample wardrobe"
+              variant="secondary"
               size="sm"
-              accessibilityLabel="Add the sample pieces"
               onPress={sample.load}
               testID="wardrobe-sample-add"
             />

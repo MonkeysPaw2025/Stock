@@ -74,11 +74,11 @@ const useStyles = createThemedStyles((theme) =>
       justifyContent: 'center',
       marginTop: theme.spacing.md,
       paddingHorizontal: theme.spacing.xxl,
-      borderRadius: theme.radius.pill,
-      backgroundColor: theme.colors.inverse,
+      borderRadius: theme.radius.lg,
+      backgroundColor: theme.colors.accent,
     },
     recoveryButtonPressed: { opacity: 0.8 },
-    recoveryButtonLabel: { ...theme.typography.bodyStrong, color: theme.colors.onInverse },
+    recoveryButtonLabel: { ...theme.typography.bodyStrong, color: theme.colors.onAccent },
   }),
 );
 

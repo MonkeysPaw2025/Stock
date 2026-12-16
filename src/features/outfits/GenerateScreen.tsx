@@ -8,6 +8,7 @@ import type { SwapSuggestion } from '@/engine';
 import {
   AiConsentSheet,
   AiSuggestionsPanel,
+  asSentence,
   DayPicker,
   formatOutfitCount,
   GarmentPickerSheet,
@@ -68,8 +69,6 @@ interface Adjustments {
   scope: string;
   byKey: Record<string, ShownOutfit>;
 }
-
-const asSentence = (text: string): string => (/[.!?]$/.test(text.trim()) ? text.trim() : `${text.trim()}.`);
 
 /**
  * The generator: pick the day and the occasion, optionally the pieces every outfit must hold,

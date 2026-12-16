@@ -229,6 +229,7 @@ export type {
 
 // Formatters
 export {
+  asSentence,
   availabilityNote,
   categoryLabel,
   colorListLabel,
@@ -247,6 +248,7 @@ export {
   itemLimitLabel,
   lowerFirst,
   occasionLabel,
+  occasionsLedBy,
   OUTFIT_SOURCE_LABELS,
   outfitSourceLabel,
   pluralize,

@@ -2,7 +2,7 @@
  * The outfit check's rules, free of React: which way in to start with, the words for the AI
  * stylist's verdict, and what a selection of pieces is called.
  */
-import { describeOutfit } from '@/engine';
+import { describeOutfit, outfitKey } from '@/engine';
 import { CHECK_CATEGORY_KEYS } from '@/shared/api';
 import type { CheckVerdict, OutfitCheckResponse } from '@/shared/api';
 import type { Garment, Outfit, OutfitContext } from '@/shared/domain';
@@ -34,12 +34,6 @@ export function selectionFromOutfit(outfit: Pick<Outfit, 'id' | 'itemIds'>): Che
   return { itemIds: [...outfit.itemIds], outfitId: outfit.id };
 }
 
-const sameSet = (a: readonly string[], b: readonly string[]): boolean => {
-  if (new Set(a).size !== new Set(b).size) return false;
-  const set = new Set(a);
-  return b.every((id) => set.has(id));
-};
-
 /**
  * The selection after the user picked pieces by hand. It stays tied to the saved outfit only
  * while it is still the same set of pieces.
@@ -51,7 +45,10 @@ export function selectionFromPieces(
 ): CheckSelection {
   const unique = [...new Set(itemIds)];
   const outfit = previous.outfitId ? outfits.find((entry) => entry.id === previous.outfitId) : undefined;
-  return { itemIds: unique, outfitId: outfit && sameSet(outfit.itemIds, unique) ? outfit.id : null };
+  return {
+    itemIds: unique,
+    outfitId: outfit && outfitKey(outfit.itemIds) === outfitKey(unique) ? outfit.id : null,
+  };
 }
 
 /** What the checked set of pieces is called: the saved outfit's name, or one made up from the pieces. */

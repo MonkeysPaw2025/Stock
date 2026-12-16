@@ -547,6 +547,23 @@ export default defineFlow({
         await expectPath(page, '/wardrobe');
         assert.equal((await app.stored('wardrobe'))?.garments.length, 1);
       });
+
+      await t.step("the browser's own back asks the same question", async () => {
+        await page.getByTestId('wardrobe-add').click();
+        await page.getByTestId('garment-new-source-manual').click();
+        await page.getByTestId('draft-0-form-color-picker-1b2a49').click();
+        await page.goBack();
+        await expectText(page.getByTestId('confirm-dialog'), 'Discard what you added?');
+        await page.getByTestId('confirm-dialog-cancel').click();
+        await expectHidden(page.getByTestId('confirm-dialog'));
+        await expectPath(page, '/garment/new');
+        await expectValue(page.getByTestId('draft-0-form-name'), 'Navy T-shirt');
+        await page.goBack();
+        await page.getByTestId('confirm-dialog-confirm').click();
+        await expectPath(page, '/wardrobe');
+        await expectVisible(page.getByTestId('wardrobe-screen'));
+        assert.equal((await app.stored('wardrobe'))?.garments.length, 1);
+      });
     }),
 
     check('a photo is read by the server, checked and saved', async (t) => {

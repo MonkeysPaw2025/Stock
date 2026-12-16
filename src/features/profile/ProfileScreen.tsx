@@ -3,12 +3,11 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { APP_NAME } from '@/config';
-import { dayKey, formatDaysAgo, paletteFor, wardrobeInsights } from '@/engine';
-import { PaletteBand, SwatchDots } from '@/features/color';
+import { paletteFor, wardrobeInsights } from '@/engine';
+import { analyzedAgo, PaletteBand, SwatchDots } from '@/features/color';
 import { useAddPiece, useToday } from '@/features/common';
 import { APP_VERSION } from '@/features/settings';
 import { routes } from '@/routes';
-import type { ColorProfile } from '@/shared/domain';
 import { COLOR_SEASON_LABELS, FIT_LABELS, PRESENTATION_LABELS } from '@/shared/taxonomy';
 import { useProfileStore, useWardrobeStore } from '@/state';
 import { createThemedStyles } from '@/theme';
@@ -65,17 +64,6 @@ const useStyles = createThemedStyles((theme) =>
     foot: { alignItems: 'center', paddingTop: theme.spacing.xs },
   }),
 );
-
-/** When a stored analysis was done, as "3 days ago". `null` when its timestamp cannot be read. */
-function analyzedAgo(colorProfile: ColorProfile, today: string): string | null {
-  const when = new Date(colorProfile.analyzedAt);
-  if (Number.isNaN(when.getTime())) return null;
-  try {
-    return formatDaysAgo(dayKey(when), today);
-  } catch {
-    return null;
-  }
-}
 
 /**
  * The Profile tab: who the app thinks you are, and the way to everything that is not daily.

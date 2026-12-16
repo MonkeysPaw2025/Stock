@@ -110,6 +110,9 @@ those barrels pull in React Native.
   route's tab when there is no history.
 - Tab screens have a large `ScreenHeader`; pushed screens a compact one with back; a task that opens
   over another screen (add, generator, builder, the tools, the paywall) passes `closes` for a cross.
+- A task that holds unsaved input (the add flow, the builder) guards every way out with
+  `usePreventRemove` and one discard question. Turn the guard's condition off in the same handler
+  that lets the navigation through (`repeat()` or the returned disable function).
 - What several screens do is written once in `features/common`; use it instead of a second copy:
   `useAddPiece` (the free limit), `useSampleWardrobe`, `useOutfitActions` and `OutfitActionBar` (wear,
   plan, save, with their toasts and undo), `useAiGate` + `useApiCall` with `AiNotice`,
@@ -121,8 +124,9 @@ those barrels pull in React Native.
   above and say so.
 - User-facing copy: short, plain, sentence case, British spelling. No exclamation marks. The same
   thing has the same name everywhere: "piece", "Wear today" / "Worn today", "Plan", "Save outfit",
-  "Get outfit ideas" (the generator), "Build by hand" (the builder), "Try the sample wardrobe",
-  "See Pro", "Try again", "AI stylist" for a server answer and "on this device" for the engine's.
+  "Get outfit ideas" (the generator), "Build by hand" (the builder), "Should I buy this" (purchase
+  advice), "Try the sample wardrobe", "See Pro", "Try again", "AI stylist" for a server answer and
+  "on this device" for the engine's.
   A toast that is a fragment has no full stop ("Outfit saved"); a full sentence has one.
 - Product name and identity are original. Do not copy another product's name, logo, copy or visual
   identity.

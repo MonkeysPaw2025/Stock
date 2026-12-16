@@ -124,10 +124,3 @@ export function emptyWardrobeHelp(garments: readonly Garment[]): EmptyWardrobeHe
     laundryCount: active.filter((garment) => garment.inLaundry).length,
   };
 }
-
-/** A missing-piece sentence from the engine as a full sentence: ends with a full stop exactly once. */
-export function asSentence(text: string): string {
-  const trimmed = text.trim();
-  if (trimmed.length === 0) return '';
-  return /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`;
-}

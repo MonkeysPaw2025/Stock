@@ -4,6 +4,7 @@
  */
 import { addDays, daysBetween, describeOutfit, formatDaysAgo, outfitKey, slotOf, sortBySlot } from '@/engine';
 import type { Slot, WardrobeDiagnosis } from '@/engine';
+import { asSentence } from '@/features/common/format';
 import type { DayKey, Garment, Outfit, OutfitContext, PlanEntry, WearLog } from '@/shared/domain';
 import type { Occasion } from '@/shared/taxonomy';
 
@@ -189,12 +190,6 @@ export interface NoOutfitsExplanation {
   /** What would help most: adding a piece, freeing one from the laundry, or loosening the request. */
   remedy: 'add_piece' | 'open_wardrobe' | 'loosen';
 }
-
-const asSentence = (text: string): string => {
-  const trimmed = text.trim();
-  if (trimmed.length === 0) return '';
-  return /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`;
-};
 
 /**
  * Explains an empty result. When the wardrobe cannot make an outfit at all, the engine's own

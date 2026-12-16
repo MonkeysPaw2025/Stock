@@ -96,7 +96,7 @@ export function SavedOutfitSheet({
           body="Outfits you save collect here, ready to be planned or logged with one tap."
           action={
             onGenerate
-              ? { label: 'Get ideas', onPress: onGenerate, testID: 'planner-saved-generate' }
+              ? { label: 'Get outfit ideas', onPress: onGenerate, testID: 'planner-saved-generate' }
               : undefined
           }
           secondaryAction={

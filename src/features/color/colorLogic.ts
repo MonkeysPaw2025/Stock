@@ -2,9 +2,9 @@
  * The logic of the colour analysis screen: walking the quiz, wording a result, and setting the
  * user's own wardrobe against a palette. Pure: no React, no stores, no clock.
  */
-import { COLOR_QUIZ, isPaletteAvoid, paletteFit } from '@/engine';
+import { COLOR_QUIZ, dayKey, formatDaysAgo, isPaletteAvoid, paletteFit } from '@/engine';
 import type { ColorQuizAnswers, ColorQuizQuestion } from '@/engine';
-import type { ColorAnalysis, ColorProfile, Garment } from '@/shared/domain';
+import type { ColorAnalysis, ColorProfile, DayKey, Garment } from '@/shared/domain';
 import { COLOR_SEASON_LABELS } from '@/shared/taxonomy';
 
 // ---------------------------------------------------------------------------------------------
@@ -256,4 +256,15 @@ export function wardrobeFitSentence(fit: Pick<WardrobeFit<unknown>, 'total' | 'm
       : `All ${fit.total} of your pieces sit in this palette.`;
   }
   return `${fit.matchCount} of your ${fit.total} pieces ${fit.matchCount === 1 ? 'sits' : 'sit'} in this palette.`;
+}
+
+/** When a stored analysis was done, as "3 days ago". `null` when its timestamp cannot be read. */
+export function analyzedAgo(colorProfile: Pick<ColorProfile, 'analyzedAt'>, today: DayKey): string | null {
+  const when = new Date(colorProfile.analyzedAt);
+  if (Number.isNaN(when.getTime())) return null;
+  try {
+    return formatDaysAgo(dayKey(when), today);
+  } catch {
+    return null;
+  }
 }

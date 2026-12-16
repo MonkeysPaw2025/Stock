@@ -2,7 +2,7 @@ import { usePreventRemove, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { describeOutfit, formatDayLong, scoreOutfit, slotOf } from '@/engine';
+import { describeOutfit, formatDayLong, outfitKey, scoreOutfit, slotOf } from '@/engine';
 import {
   availabilityNote,
   dayInSentence,
@@ -205,6 +205,8 @@ function BuilderForm({ outfit, draft, date, onLeaving }: BuilderFormProps) {
   const [lastRow, setLastRow] = useState<BuilderRow>(BUILDER_ROWS[0] as BuilderRow);
   const [collageWidth, setCollageWidth] = useState(0);
   const [saved, setSaved] = useState(false);
+  /** The user chose to discard: the unsaved-changes guard steps aside for that navigation. */
+  const [discarding, setDiscarding] = useState(false);
 
   const defaultOccasion = useDefaultOccasion(day);
   const occasion = pickedOccasion ?? defaultOccasion;
@@ -234,7 +236,7 @@ function BuilderForm({ outfit, draft, date, onLeaving }: BuilderFormProps) {
   };
 
   const dirty = isBuilderDirty(start.snapshot, { name, itemIds: liveIds, occasion: pickedOccasion });
-  const guard = dirty && !saved;
+  const guard = dirty && !saved && !discarding;
 
   // --- Leaving ------------------------------------------------------------------------------------
 
@@ -248,7 +250,10 @@ function BuilderForm({ outfit, draft, date, onLeaving }: BuilderFormProps) {
       cancelLabel: 'Keep editing',
       destructive: true,
     }).then((discard) => {
-      if (discard) repeat();
+      if (!discard) return;
+      // Dropped in the same step as the navigation is let through, so the two never disagree.
+      setDiscarding(true);
+      repeat();
     });
   });
 
@@ -289,14 +294,16 @@ function BuilderForm({ outfit, draft, date, onLeaving }: BuilderFormProps) {
 
     try {
       // What the pieces say about themselves now, unless they are exactly what was handed over.
-      const unchanged = draft !== null && sameItems(draft.itemIds, liveIds);
+      const unchanged = draft !== null && outfitKey(draft.itemIds) === outfitKey(liveIds);
       const rationale = unchanged ? draft.rationale : describeOutfit(items, context).rationale;
 
       if (outfit) {
         const updated = wardrobe.updateOutfit(outfit.id, {
           name: trimmed,
           itemIds: liveIds,
-          occasion,
+          // What was stored, unless the user picked one here: an outfit saved for any occasion is
+          // scored for the day's usual one, and stays for any occasion.
+          occasion: pickedOccasion,
           rationale,
         });
         if (updated === null) {
@@ -568,11 +575,4 @@ function BuilderForm({ outfit, draft, date, onLeaving }: BuilderFormProps) {
       />
     </>
   );
-}
-
-/** Whether two lists hold the same ids, in any order. */
-function sameItems(a: readonly string[], b: readonly string[]): boolean {
-  if (new Set(a).size !== new Set(b).size) return false;
-  const set = new Set(a);
-  return b.every((id) => set.has(id));
 }

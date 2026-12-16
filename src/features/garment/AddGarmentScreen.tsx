@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { usePreventRemove, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
@@ -110,10 +110,17 @@ export function AddGarmentScreen({ source }: AddGarmentScreenProps) {
   const today = useToday();
   const entitlements = useEntitlements();
 
+  // Set once the user is leaving on purpose (saved, or chose to discard): the guard below then
+  // lets the navigation through.
+  const [leaving, setLeaving] = useState(false);
+  const passGuard = useRef<() => void>(() => undefined);
+
   const flow = useAddFlow({
     startManual: source === 'manual',
     onSaved: (garments) => {
       toast.show({ message: savedMessage(garments.map((garment) => garment.name)), tone: 'success' });
+      setLeaving(true);
+      passGuard.current();
       const only = garments.length === 1 ? garments[0] : undefined;
       // One piece: show it. A batch: back to the wardrobe, where they sit at the top.
       if (only) router.replace(routes.garment(only.id));
@@ -154,17 +161,37 @@ export function AddGarmentScreen({ source }: AddGarmentScreenProps) {
   const saving = state.save.status === 'saving';
   const hasPhotos = state.photos.length > 0;
 
+  // --- Leaving ------------------------------------------------------------------------------------
+
+  /** Whether leaving now would lose something the user did here. */
+  const unsaved = !choosing && !(state.drafts.every(isPristine) && !hasPhotos);
+  const confirmDiscard = (): Promise<boolean> =>
+    confirm({
+      title: 'Discard what you added?',
+      message: 'Nothing here is in your wardrobe yet. The photos you picked stay where they were.',
+      confirmLabel: 'Discard',
+      cancelLabel: 'Keep editing',
+      destructive: true,
+    });
+
+  // Every way out that is not the close button asks the same question: the browser's or the
+  // phone's back, and a swipe on the sheet.
+  const disableGuard = usePreventRemove(unsaved && !leaving, ({ repeat }) => {
+    void confirmDiscard().then((discard) => {
+      if (!discard) return;
+      setLeaving(true);
+      repeat();
+    });
+  });
+  useEffect(() => {
+    passGuard.current = disableGuard;
+  }, [disableGuard]);
+
   const close = async (): Promise<void> => {
-    const untouched = state.drafts.every(isPristine) && !hasPhotos;
-    if (!choosing && !untouched) {
-      const leave = await confirm({
-        title: 'Discard what you added?',
-        message: 'Nothing here is in your wardrobe yet. The photos you picked stay where they were.',
-        confirmLabel: 'Discard',
-        cancelLabel: 'Keep editing',
-        destructive: true,
-      });
-      if (!leave) return;
+    if (unsaved) {
+      if (!(await confirmDiscard())) return;
+      setLeaving(true);
+      disableGuard();
     }
     goBack();
   };

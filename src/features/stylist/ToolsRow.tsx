@@ -6,7 +6,7 @@ import { createThemedStyles } from '@/theme';
 import { Chip } from '@/ui';
 
 /** Narrower than this and the three chips only fit side by side without their icons. */
-const ICONS_FROM_WIDTH = 430;
+const ICONS_FROM_WIDTH = 480;
 
 const useStyles = createThemedStyles((theme) =>
   StyleSheet.create({
@@ -40,7 +40,7 @@ export function ToolsRow() {
       testID="stylist-tools"
     >
       <Chip
-        label="Check an outfit"
+        label="Outfit check"
         icon={icons ? 'scan-outline' : undefined}
         onPress={() => router.push(routes.outfitCheck())}
         testID="stylist-tool-check"
@@ -53,9 +53,8 @@ export function ToolsRow() {
         testID="stylist-tool-battle"
       />
       <Chip
-        label="Buy or skip"
+        label="Should I buy this"
         icon={icons ? 'pricetag-outline' : undefined}
-        accessibilityLabel="Should I buy this"
         onPress={() => router.push(routes.shop())}
         testID="stylist-tool-shop"
       />

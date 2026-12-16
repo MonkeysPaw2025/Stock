@@ -24,10 +24,11 @@ const useStyles = createThemedStyles((theme) =>
       justifyContent: 'center',
       marginTop: theme.spacing.md,
       paddingHorizontal: theme.spacing.xxl,
-      borderRadius: theme.radius.pill,
-      backgroundColor: theme.colors.inverse,
+      borderRadius: theme.radius.lg,
+      // The one action on the screen, so it carries the accent like every other screen's.
+      backgroundColor: theme.colors.accent,
     },
-    linkLabel: { ...theme.typography.bodyStrong, color: theme.colors.onInverse },
+    linkLabel: { ...theme.typography.bodyStrong, color: theme.colors.onAccent },
     linkLabelPressed: { opacity: 0.7 },
   }),
 );

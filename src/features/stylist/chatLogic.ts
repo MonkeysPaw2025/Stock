@@ -6,6 +6,7 @@ import { detectStylistIntent, LOCAL_STYLIST_PROMPTS, toGarmentSummaries, toProfi
 import type { StylistIntent } from '@/engine';
 import type { AiUnavailableReason } from '@/features/common/aiAvailability';
 import { weatherForRequest } from '@/features/common/context';
+import { lowerFirst } from '@/features/common/format';
 import { toSuggestions } from '@/features/common/suggestions';
 import type { OutfitSuggestion } from '@/features/common/suggestions';
 import type { StylistChatRequest } from '@/shared/api';
@@ -167,9 +168,6 @@ const AI_STARTERS: readonly string[] = [
 ];
 
 const GENERIC_PIECE_PROMPT = 'How do I style my favourite jacket?';
-
-const lowerFirst = (text: string): string =>
-  text.length > 0 ? text.charAt(0).toLowerCase() + text.slice(1) : text;
 
 /**
  * The piece a "how do I style my ..." prompt names: a favourite first, then the newest piece.

@@ -7,6 +7,7 @@
  * Kept in memory only. After a reload the builder opens with the pieces from the link, names
  * the outfit itself and treats it as made by hand.
  */
+import { outfitKey } from '@/engine';
 import type { OutfitSource } from '@/shared/domain';
 import type { Occasion } from '@/shared/taxonomy';
 
@@ -40,9 +41,6 @@ export function clearBuilderDraft(): void {
   pending = null;
 }
 
-const sameSet = (a: readonly string[], b: readonly string[]): boolean =>
-  a.length === b.length && a.every((id) => b.includes(id));
-
 /**
  * What the builder starts a new outfit from: the pieces named in the link, with the details
  * left by the screen that opened it when they are about the same pieces. A link without pieces
@@ -54,6 +52,6 @@ export function resolveBuilderDraft(
   handedOver: BuilderDraft | null,
 ): BuilderDraft | null {
   if (items.length === 0) return null;
-  if (handedOver !== null && sameSet(handedOver.itemIds, items)) return handedOver;
+  if (handedOver !== null && outfitKey(handedOver.itemIds) === outfitKey(items)) return handedOver;
   return { itemIds: items, name: '', occasion: null, source: 'manual', rationale: null };
 }

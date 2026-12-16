@@ -515,12 +515,12 @@ export function InsightsScreen() {
         ) : null}
         <Row gap="sm" wrap>
           <Button
-            label="Check a purchase"
+            label="Should I buy this"
             variant="secondary"
             size="sm"
             icon="pricetag-outline"
             onPress={() => router.push(routes.shop())}
-            accessibilityLabel="Check a piece before buying it"
+            accessibilityLabel="Should I buy this: check a piece before buying it"
             testID="insights-gaps-shop"
           />
           <Button
